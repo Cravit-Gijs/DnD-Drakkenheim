@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Drakkenheim campagne</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#110d18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Cinzel;font-weight:600;font-display:swap;src:url(fonts/cinzel-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Cinzel;font-weight:800;font-display:swap;src:url(fonts/cinzel-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:400;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#110d18;--pan:#1b1526;--pan2:#241c33;--line:#33294a;--ink:#ece6f5;--mut:#a89cbd;--del:#b07cff;--emb:#ff8a4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--emb);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.unc{color:var(--emb)}
+#net{display:none;margin-left:8px;font:600 12px "Source Sans 3",sans-serif;color:var(--emb);border:1px solid var(--emb);border-radius:10px;padding:1px 8px;vertical-align:middle}
+body.offline #net{display:inline-block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:radial-gradient(120% 140% at 80% 0%,#3b1f63 0%,#1a1226 55%,var(--bg) 100%);padding:calc(22px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(30px,6vw,48px);font-weight:800}
+.sub{color:var(--mut);margin:6px 0 12px}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.st{background:#ffffff0d;border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.st b{display:block;font:800 22px Cinzel,serif;color:var(--emb)}
+.st span{font-size:13px;color:var(--mut)}
+.bar{height:6px;background:#ffffff14;border-radius:3px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--emb)}
+</style>
+<header><div class="wrap">
+<h1>Fellowship of the Drink</h1>
+<p class="sub">Drakkenheim campagne. Tik op een naam voor de notitiepagina.<span id="net">offline</span></p>
+<div class="stats">
+<div class="st"><b id="sN"></b><span>personages</span></div>
+<div class="st"><b id="sF"></b><span>facties</span></div>
+<div class="st"><b id="sL"></b><span>locaties</span></div>
+<div class="st" style="min-width:180px"><b id="dU"></b><span id="dT"></span><div class="bar"><i id="dB"></i></div></div>
+</div>
+</div></header>
+
+<style>
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#q{flex:1 1 220px;min-height:44px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%}
+.chip{flex:none;min-height:40px;border:1px solid var(--line);background:var(--pan);border-radius:20px;padding:4px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed=false]{opacity:.4}
+.tl{display:flex;align-items:center;gap:10px;flex:1 1 100%;font-size:14px;color:var(--mut)}.tl input{flex:1;accent-color:var(--del);min-height:36px}.tl b{color:var(--ink);font-weight:600;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
+.tag{display:inline-flex;align-items:center;border-radius:12px;padding:1px 9px;font-size:13px;font-weight:600;border:1px solid currentColor}
+</style>
+<div class="tools"><div class="wrap">
+<input id="q" type="search" placeholder="Zoek naam of notitie" aria-label="Zoeken">
+<div class="row" id="chips"></div>
+<div class="row" id="tchips"></div>
+<div class="tl"><label for="cs">Wat wisten we na</label><input type="range" id="cs" min="0" step="1"><b id="cl"></b></div>
+</div></div>
+
+<style>
+.gwrap{position:relative;margin-top:12px}
+#g{width:100%;height:62vh;min-height:380px;background:radial-gradient(circle at 50% 40%,#22183299,transparent 70%),var(--pan);border:1px solid var(--line);border-radius:14px;touch-action:none;display:block}
+#g text{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:#110d18;stroke-width:3px;pointer-events:none}
+.gbar{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.gbar>*{pointer-events:auto}
+.gbtn{min-height:40px;background:#110d18cc;border:1px solid var(--line);border-radius:10px;padding:4px 12px;cursor:pointer;font-size:14px}
+.gbtn[aria-pressed=true]{background:var(--del);color:#110d18;border-color:var(--del);font-weight:600}
+#gl{font-size:13px;color:var(--mut);align-self:center;background:#110d18cc;border-radius:8px;padding:2px 8px}
+.hint{font-size:13px;color:var(--mut);margin:6px 2px}
+</style>
+<div class="wrap gwrap">
+<svg id="g" aria-label="Relatieweb"></svg>
+<div class="gbar">
+<button class="gbtn" id="bAll" aria-pressed="true">Hele web</button>
+<button class="gbtn" id="bL1" aria-pressed="false">Lokaal 1 stap</button>
+<button class="gbtn" id="bL2" aria-pressed="false">Lokaal 2 stappen</button>
+<span id="gl"></span>
+</div>
+<p class="hint">Sleep of knijp om te zoomen. Tik op een bol om de notitie te openen. Een ? betekent dat het handschrift onzeker is.</p>
+</div>
+
+<style>
+#note{position:fixed;z-index:20;background:var(--pan);border:1px solid var(--line);overflow:auto;display:none;box-shadow:0 -10px 40px #0009}
+#note.open{display:block}
+@media(max-width:999px){#note{left:0;right:0;bottom:0;max-height:82vh;border-radius:18px 18px 0 0;padding:8px 18px calc(28px + env(safe-area-inset-bottom))}}
+@media(min-width:1000px){#note{top:12px;right:12px;bottom:12px;width:420px;border-radius:16px;padding:16px 20px}}
+.nh{display:flex;gap:8px;align-items:center;position:sticky;top:-8px;background:var(--pan);padding:8px 0;z-index:1}
+.nh button{min-height:44px;min-width:44px;background:var(--pan2);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 0}
+@media(min-width:1000px){.grab{display:none}}
+#note h2{font-size:26px;margin:6px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+#note ul{padding-left:18px;margin:10px 0}
+#note li{margin:4px 0}
+.wl{background:none;border:0;padding:0;color:var(--del);cursor:pointer;text-decoration:underline;text-decoration-color:#b07cff66;text-underline-offset:3px;font:inherit}
+#note h3{font:600 14px "Source Sans 3",sans-serif;color:var(--mut);margin:16px 0 6px}
+.rel{display:flex;flex-direction:column;gap:6px}
+.rel button{text-align:left;background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;min-height:44px;display:flex;gap:8px;align-items:center}
+.rel i{width:9px;height:9px;border-radius:50%;flex:none}
+.rel small{color:var(--mut);margin-left:auto;text-align:right}
+.none{color:var(--mut);font-size:14px}
+</style>
+<aside id="note" role="dialog" aria-label="Notitie"></aside>
+
+<style>
+section{padding:26px 0 6px}
+section h2{font-size:26px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
+.card h3{font:600 17px "Source Sans 3",sans-serif;display:flex;align-items:center;gap:8px}
+.card h3 i{width:10px;height:10px;border-radius:50%;flex:none}
+.card p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.card .meta{margin-top:6px}
+.leads li{margin:6px 0}
+.tline{list-style:none;padding:0;margin:0;border-left:2px solid var(--line)}
+.tline li{position:relative;padding:0 0 18px 18px}
+.tline li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--pan2);border:2px solid var(--del)}
+.tline li.cur::before{background:var(--emb);border-color:var(--emb)}
+.tline li.fut{opacity:.45}
+.tline h3{font:600 18px "Source Sans 3",sans-serif;margin:0 0 2px}
+.tline h3 button{all:unset;cursor:pointer}
+.tline p{margin:2px 0 6px;color:var(--mut);font-size:15px}
+.nw{display:flex;flex-wrap:wrap;gap:6px}
+.nw button{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:3px 10px;font-size:13px;cursor:pointer;min-height:32px;display:inline-flex;gap:6px;align-items:center}
+.nw i{width:8px;height:8px;border-radius:50%}
+.log{font-size:14px;color:var(--mut)}
+footer{padding:30px 0 calc(50px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px}
+</style>
+<div class="wrap">
+<section><h2>Tijdlijn</h2><p class="none" style="margin-top:-6px">Hoofdstukken 1 tot 9 zijn gereconstrueerd uit het notitieboek, niet elke sessie had notities.</p><ol class="tline" id="tline"></ol></section>
+<section><h2>Open draden</h2><ul class="leads" id="leads"></ul></section>
+<section><h2>Alle notities</h2><div id="lists"></div></section>
+<section><h2>Bronnen</h2><ul class="log" id="log"></ul></section>
+</div>
+<footer class="wrap">Alleen gebaseerd op eigen speelnotities, geen informatie uit het bronboek. Tags zijn een eerste voorstel en aan te passen.<br>Stand van de gegevens: <span id="ver"></span></footer>
+
+<script src="lib/d3.min.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const {T,DAGEN,LOG,LEADS,N,L,CH,FIRST,TAGSET,TAGS,ALIAS,VERSIE}=window.D;
+ver.textContent=VERSIE;
+const netUpd=()=>document.body.classList.toggle("offline",!navigator.onLine);addEventListener("online",netUpd);addEventListener("offline",netUpd);netUpd();
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mark=h=>h.replace(/\?/g,'<span class="unc">?</span>');
+const nodes=N.map(([id,t,n,d])=>({id,t,n,d:d?d.split("|"):[],tags:TAGS[id]||[]}));
+const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
+const links=L.filter(([a,b])=>byId[a]&&byId[b]).map(([a,b,l])=>({s:a,t:b,l}));
+const out=id=>links.filter(k=>k.s===id).map(k=>({o:byId[k.t],l:k.l}));
+const inc=id=>links.filter(k=>k.t===id).map(k=>({o:byId[k.s],l:k.l}));
+const nb=id=>[...out(id),...inc(id)].map(r=>r.o.id);
+const deg={};links.forEach(k=>{deg[k.s]=(deg[k.s]||0)+1;deg[k.t]=(deg[k.t]||0)+1});
+const col=id=>T[byId[id].t][1];
+const tagH=t=>`<span class="tag" style="color:${TAGSET[t]||"#a89cbd"}">#${esc(t)}</span>`;
+
+// wiki-links: namen en aliassen in notitietekst klikbaar maken
+const terms=[];nodes.forEach(n=>{const base=n.n.replace(/\s*\(.*?\)\s*/g," ").replace(/\?/g,"").trim();[n.n,base,...(ALIAS[n.id]||[])].forEach(x=>{if(x&&x.length>=4)terms.push([x,n.id])})});
+terms.sort((a,b)=>b[0].length-a[0].length);
+const tmap=new Map();terms.forEach(([x,id])=>{if(!tmap.has(esc(x).toLowerCase()))tmap.set(esc(x).toLowerCase(),id)});
+const rx=new RegExp("(?<![\\wÀ-ÿ])("+[...tmap.keys()].map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![\\wÀ-ÿ])","gi");
+const wiki=(txt,self)=>mark(esc(txt).replace(rx,m=>{const id=tmap.get(m.toLowerCase());return id&&id!==self?`<button class="wl" data-id="${id}">${m}</button>`:m}));
+const mentions=id=>nodes.filter(n=>n.id!==id&&n.d.some(x=>{rx.lastIndex=0;let m;while((m=rx.exec(esc(x))))if(tmap.get(m[0].toLowerCase())===id)return true;return false}));
+
+const chOf={};Object.entries(FIRST).forEach(([c,v])=>v.split(/\s+/).forEach(id=>chOf[id]=c));
+const ci=Object.fromEntries(CH.map((c,i)=>[c[0],i]));nodes.forEach(n=>n.ch=ci[chOf[n.id]||'h1']);
+let cur=CH.length-1;
+const cnt=t=>nodes.filter(n=>n.t===t).length;
+sN.textContent=cnt("persoon")+cnt("partij");sF.textContent=cnt("factie");sL.textContent=cnt("locatie");
+dU.textContent=DAGEN.used+" / "+DAGEN.total;dT.textContent=DAGEN.note;dB.style.width=Math.min(100,parseFloat(String(DAGEN.used).replace(/[^\d.]/g,""))/DAGEN.total*100)+"%";
+leads.innerHTML=LEADS.map(l=>`<li>${wiki(l)}</li>`).join("");
+log.innerHTML=LOG.map(([d,s])=>`<li>${esc(d)}: ${esc(s)}</li>`).join("");
+
+// filters
+const on=new Set(Object.keys(T)),ton=new Set();let q="";
+chips.innerHTML=Object.entries(T).map(([k,[l,c]])=>`<button class="chip" data-t="${k}" aria-pressed="true"><i style="background:${c}"></i>${l}</button>`).join("");
+tchips.innerHTML=Object.entries(TAGSET).map(([k,c])=>`<button class="chip" data-g="${k}" aria-pressed="false" style="color:${c}">#${k}</button>`).join("");
+chips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const t=b.dataset.t;on.has(t)?on.delete(t):on.add(t);b.setAttribute("aria-pressed",on.has(t));mode?draw():hl();renderTL()};
+tchips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const t=b.dataset.g;ton.has(t)?ton.delete(t):ton.add(t);b.setAttribute("aria-pressed",ton.has(t));mode?draw():hl();renderTL()};
+document.getElementById("q").oninput=e=>{q=e.target.value.toLowerCase().trim();mode?draw():hl();renderTL()};
+const hit=n=>n.ch<=cur&&on.has(n.t)&&(!ton.size||n.tags.some(t=>ton.has(t)))&&(!q||(n.n+" "+n.d.join(" ")+" "+n.tags.join(" ")).toLowerCase().includes(q));
+
+// lijst
+lists.innerHTML=Object.entries(T).map(([k,[l,c]])=>`<h3 style="font-size:20px;margin:18px 0 10px">${l}</h3><div class="grid">${nodes.filter(n=>n.t===k).sort((a,b)=>a.n.localeCompare(b.n)).map(n=>`<button class="card" data-id="${n.id}"><h3><i style="background:${c}"></i>${mark(esc(n.n))}</h3><p>${mark(esc(n.d.slice(0,2).join(". ")))}</p>${n.tags.length?`<div class="meta">${n.tags.map(tagH).join("")}</div>`:""}</button>`).join("")}</div>`).join("");
+lists.onclick=e=>{const b=e.target.closest(".card");if(b)go(b.dataset.id)};
+document.getElementById("leads").onclick=e=>{const b=e.target.closest(".wl");if(b)go(b.dataset.id)};
+
+// tijdlijn
+cs.max=CH.length-1;cs.value=cur;
+function renderTL(){cl.textContent=(cur+1)+". "+CH[cur][1];
+  tline.innerHTML=CH.map(([k,t,d],i)=>`<li class="${i===cur?"cur":i>cur?"fut":""}"><h3><button data-c="${i}">${i+1}. ${esc(t)}</button></h3><p>${wiki(d)}</p><div class="nw">${nodes.filter(n=>n.ch===i).map(n=>`<button data-id="${n.id}"><i style="background:${col(n.id)}"></i>${mark(esc(n.n))}</button>`).join("")}</div></li>`).join("");
+  document.querySelectorAll(".card").forEach(c=>c.style.display=hit(byId[c.dataset.id])?"":"none");}
+cs.oninput=()=>{cur=+cs.value;renderTL();draw()};
+tline.onclick=e=>{const c=e.target.closest("[data-c]");if(c){cur=+c.dataset.c;cs.value=cur;renderTL();draw();scrollTo({top:0,behavior:"smooth"});return}const b=e.target.closest("[data-id], .wl");if(b)go(b.dataset.id)};
+renderTL();
+// notitiepagina
+let sel=null,mode=0;
+const relList=(arr,empty)=>arr.length?`<div class="rel">${arr.map(r=>`<button data-id="${r.o.id}"><i style="background:${col(r.o.id)}"></i>${mark(esc(r.o.n))}${r.l?`<small>${mark(esc(r.l))}</small>`:""}</button>`).join("")}</div>`:`<p class="none">${empty}</p>`;
+function openNote(id){
+  const n=byId[id];if(!n)return;sel=id;
+  const o=out(id),i=inc(id),linked=new Set([...o,...i].map(r=>r.o.id)),men=mentions(id).filter(m=>!linked.has(m.id));
+  note.innerHTML=`<div class="grab"></div><div class="nh"><button id="nBack" aria-label="Terug">←</button><span class="meta" style="flex:1"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col(id)}"></i>${esc(T[n.t][0])}</span><button id="nLoc">Lokaal</button><button id="nX" aria-label="Sluiten">✕</button></div>
+  <h2>${mark(esc(n.n))}</h2><div class="meta">${n.tags.map(tagH).join("")}<span>Eerst: ${esc(CH[n.ch][1])}</span></div>
+  ${n.d.length?`<ul>${n.d.map(x=>`<li>${wiki(x,id)}</li>`).join("")}</ul>`:`<p class="none">Nog geen notities.</p>`}
+  <h3>Verwijst naar (${o.length})</h3>${relList(o,"Geen.")}
+  <h3>Gelinkt vanuit (${i.length})</h3>${relList(i,"Geen backlinks.")}
+  ${men.length?`<h3>Genoemd in (${men.length})</h3>${relList(men.map(m=>({o:m,l:""})),"")}`:""}`;
+  note.classList.add("open");note.scrollTop=0;
+  if(mode)draw();else hl();
+}
+function closeNote(){note.classList.remove("open");sel=null;if(location.hash)history.replaceState(null,"",location.pathname+location.search);if(mode)setMode(0);else hl()}
+function go(id){if(location.hash==="#"+id)openNote(id);else location.hash=id}
+note.onclick=e=>{const b=e.target.closest("[data-id]");if(b)return go(b.dataset.id);
+  if(e.target.id==="nX")closeNote();if(e.target.id==="nBack")history.back();if(e.target.id==="nLoc")setMode(mode?0:1)};
+addEventListener("hashchange",()=>{const id=decodeURIComponent(location.hash.slice(1));byId[id]?openNote(id):closeNote()});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeNote()});
+
+// grafiek
+const svg=d3.select("#g"),root=svg.append("g"),gL=root.append("g"),gN=root.append("g"),gT=root.append("g");
+const zm=d3.zoom().scaleExtent([.2,4]).on("zoom",e=>root.attr("transform",e.transform));svg.call(zm);
+let sim,lk,nd,lb;const pos={};
+function setMode(m){mode=m;[bAll,bL1,bL2].forEach((b,i)=>b.setAttribute("aria-pressed",i===m));draw()}
+bAll.onclick=()=>setMode(0);bL1.onclick=()=>setMode(1);bL2.onclick=()=>setMode(2);
+function scope(){
+  if(!mode||!sel)return nodes.filter(n=>n.ch<=cur);
+  const keep=new Set([sel]);let f=[sel];
+  for(let d=0;d<mode;d++){const nx=[];f.forEach(id=>nb(id).forEach(x=>{if(!keep.has(x)){keep.add(x);nx.push(x)}}));f=nx}
+  return nodes.filter(n=>keep.has(n.id));
+}
+function draw(){
+  const el=document.getElementById("g"),w=el.clientWidth,h=el.clientHeight;
+  let ns=scope();if(mode&&sel)ns=ns.filter(n=>n.id===sel||hit(n));
+  gl.textContent=mode&&!sel?"Kies eerst een item":mode?ns.length+" items rond "+byId[sel].n:"";
+  const ids=new Set(ns.map(n=>n.id));
+  const ls=links.filter(k=>ids.has(k.s)&&ids.has(k.t)).map(k=>({source:k.s,target:k.t,l:k.l}));
+  const sn=ns.map(n=>Object.assign({id:n.id},pos[n.id]||{x:w/2+Math.random()*40-20,y:h/2+Math.random()*40-20}));
+  if(sim)sim.stop();
+  sim=d3.forceSimulation(sn).force("link",d3.forceLink(ls).id(d=>d.id).distance(mode?80:55).strength(.5)).force("charge",d3.forceManyBody().strength(mode?-320:-170)).force("collide",d3.forceCollide(16))
+   .force("x",d3.forceX(w/2).strength(.05)).force("y",d3.forceY(h/2).strength(.07));
+  lk=gL.selectAll("line").data(ls).join("line").attr("stroke-width",1.2);
+  nd=gN.selectAll("circle").data(sn,d=>d.id).join("circle").attr("r",d=>5+Math.min(deg[d.id]||0,12)*1.1).attr("fill",d=>col(d.id)).style("cursor","pointer").on("click",(e,d)=>go(d.id))
+   .call(d3.drag().on("start",(e,d)=>{if(!e.active)sim.alphaTarget(.2).restart();d.fx=d.x;d.fy=d.y}).on("drag",(e,d)=>{d.fx=e.x;d.fy=e.y}).on("end",(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+  lb=gT.selectAll("text").data(sn,d=>d.id).join("text").text(d=>byId[d.id].n).attr("dy",-10).attr("text-anchor","middle");
+  sim.on("tick",()=>{lk.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);nd.attr("cx",d=>d.x).attr("cy",d=>d.y);lb.attr("x",d=>d.x).attr("y",d=>d.y)});
+  sim.on("end",()=>{sn.forEach(d=>pos[d.id]={x:d.x,y:d.y});fit(sn,w,h)});
+  hl();
+}
+function fit(sn,w,h){if(!sn.length)return;const xs=sn.map(n=>n.x),ys=sn.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),s=Math.min(2,.85/Math.max((x1-x0+1)/w,(y1-y0+1)/h));svg.transition().duration(400).call(zm.transform,d3.zoomIdentity.translate(w/2-s*(x0+x1)/2,h/2-s*(y0+y1)/2).scale(s))}
+function hl(){
+  if(!nd)return;const near=new Set(sel?[sel,...nb(sel)]:[]);
+  const vis=d=>hit(byId[d.id])&&(!sel||mode||near.has(d.id));
+  nd.attr("opacity",d=>vis(d)?1:.12).attr("stroke",d=>d.id===sel?"#fff":"#110d18").attr("stroke-width",d=>d.id===sel?3:1.5);
+  lb.attr("opacity",d=>vis(d)?1:.08);
+  lk.attr("opacity",k=>hit(byId[k.source.id||k.source])&&hit(byId[k.target.id||k.target])&&(!sel||mode||[k.source.id,k.target.id].includes(sel))?.85:.05)
+    .attr("stroke",k=>sel&&[k.source.id,k.target.id].includes(sel)?"#ff8a4c":"#5a4a7a");
+}
+svg.on("click",e=>{if(e.target.tagName==="svg"&&!mode)closeNote()});
+let lw=0;const ro=new ResizeObserver(()=>{const w=document.getElementById("g").clientWidth;if(w!==lw){lw=w;draw()}});ro.observe(document.getElementById("g"));
+const h0=decodeURIComponent(location.hash.slice(1));if(byId[h0])setTimeout(()=>openNote(h0),50);
+}
+// offline: service worker
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{}));
+</script>
+</body>
+</html>
