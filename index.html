@@ -52,7 +52,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}body.mpl{padding-bo
 #mpl .ti b{display:block;font:600 15px/1.2 "Source Sans 3",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mpl .ti small{color:var(--mut);font-size:12px}
 #mpl button.c{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}#mpl button.c svg{width:24px;height:24px;fill:currentColor}
 #mpl button.c.pp{background:var(--del);color:#110d18;width:52px;height:52px}#mpl button.c:disabled{opacity:.35;cursor:default}#mpl .rp{width:40px;color:var(--mut);position:relative}#mpl .rp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mpl .rp.on{color:var(--emb)}#mpl .rp sup{position:absolute;top:8px;right:4px;font:800 10px "Source Sans 3",sans-serif}
-#mpl .pr{position:absolute;left:0;right:0;top:-1px;height:3px;background:#ffffff14}#mpl .pr i{display:block;height:100%;width:0;background:var(--emb)}
+#mpl .pr{position:absolute;left:0;right:0;top:-2px;height:4px;background:#ffffff14;z-index:1}#mpl .pr i{position:relative;display:block;height:100%;width:0;background:var(--emb)}
 section h2{font:600 13px "Source Sans 3",sans-serif!important;text-transform:uppercase;letter-spacing:1.4px;color:var(--mut);margin-bottom:10px!important}
 .stats{display:grid;grid-template-columns:repeat(3,1fr) 2fr;gap:10px}
 @media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.stats .st:last-child{grid-column:1/-1}}
@@ -206,7 +206,10 @@ footer{margin-top:20px;padding:30px 0 calc(50px + env(safe-area-inset-bottom));c
 .mi small{color:var(--mut);font-size:13px}
 .md{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--mut)}.md svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mbar{height:6px;background:#ffffff14;border-radius:3px;margin-top:8px;cursor:pointer;touch-action:none}
-.mbar i{display:block;height:100%;width:0;background:var(--emb);border-radius:3px}
+.mbar i{display:block;height:100%;width:0;background:var(--emb);border-radius:3px;position:relative}
+.mbar{position:relative}.mbar,#mpl .pr{touch-action:none}.mbar::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}#mpl .pr::before{content:"";position:absolute;left:0;right:0;top:-14px;bottom:-8px;cursor:pointer}
+.mt.on .mbar i::after,#mpl .pr i::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--emb);box-shadow:0 0 0 3px #ff8a4c33}
+.drag .mbar i::after,#mpl.drag .pr i::after{transform:scale(1.3)}
 </style>
 <div class="wrap" data-panel="mu">
 <section><h2>Muziek</h2><div class="mlist" id="mlist"></div></section>
@@ -395,21 +398,31 @@ function ui(){const on=cur>=0;mpl.hidden=!on;document.body.classList.toggle("mpl
 async function src(i){if(urls[i])return urls[i];const r=await fetch("music/"+M[i][0]);if(!r.ok)throw 0;return urls[i]=URL.createObjectURL(await r.blob())}
 async function play(i){if(i===cur){au.paused?au.play():au.pause();return}
   au.pause();if(cur>=0)reset(cur);au.currentTime=0;cur=i;const b=tile(i).querySelector(".mp");b.innerHTML=ic.wait;
+  if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:M[i][1],artist:"Fellowship of the Drink",album:"Drakkenheim Campaign",artwork:[{src:"icons/icon-192.png",sizes:"192x192",type:"image/png"},{src:"icons/icon-512.png",sizes:"512x512",type:"image/png"}]});
   try{au.src=await src(i);if(cur!==i)return;await au.play()}catch(e){tile(i).querySelector("small").textContent="Niet beschikbaar zonder internet";cur=-1}
-  if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:M[i][1],artist:"Fellowship of the Drink",artwork:[{src:"icons/icon-512.png",sizes:"512x512",type:"image/png"}]});ui()}
+  ui()}
 let rep=0;try{rep=+localStorage.getItem("rep")||0}catch(e){}
 const RL=["Herhalen uit","Afspeellijst herhalen","Nummer herhalen"];
 const drawRep=()=>{mplR.innerHTML='<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>'+(rep===2?"<sup>1</sup>":"");mplR.classList.toggle("on",rep>0);mplR.setAttribute("aria-label",RL[rep]);au.loop=rep===2};
 mplR.onclick=()=>{rep=(rep+1)%3;try{localStorage.setItem("rep",rep)}catch(e){}drawRep()};drawRep();
+let drag=null;const showPos=f=>{const t=tile(cur),w=f*100+"%",tx=fmt(f*au.duration)+" / "+fmt(au.duration);t.querySelector(".mbar i").style.width=w;t.querySelector("small").textContent=tx;mpl.querySelector(".pr i").style.width=w;mpl.querySelector("small").textContent=tx};
+const frac=(el,x)=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,(x-r.left)/r.width))};
+const seekable=(el,ok,box)=>{el.addEventListener("pointerdown",e=>{if(!ok()||!au.duration)return;e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);drag={el,f:frac(el,e.clientX)};box().classList.add("drag");showPos(drag.f)});
+ el.addEventListener("pointermove",e=>{if(drag&&drag.el===el){drag.f=frac(el,e.clientX);showPos(drag.f)}});
+ const end=e=>{if(!drag||drag.el!==el)return;au.currentTime=drag.f*au.duration;box().classList.remove("drag");drag=null};el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end)};
+M.forEach((m,i)=>seekable(tile(i).querySelector(".mbar"),()=>i===cur,()=>tile(i)));seekable(mpl.querySelector(".pr"),()=>cur>=0,()=>mpl);
 const step=d=>{if(cur<0||M.length<2)return;if(d<0&&au.currentTime>3){au.currentTime=0;return}play((cur+d+M.length)%M.length)};
 mplP.onclick=()=>step(-1);mplN.onclick=()=>step(1);mplX.onclick=()=>{if(cur>=0)play(cur)};mplT.onclick=()=>setTab("mu");
-if("mediaSession" in navigator){try{navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1));navigator.mediaSession.setActionHandler("nexttrack",()=>step(1))}catch(e){}}
+const ms="mediaSession" in navigator?navigator.mediaSession:null;const h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
+if(ms){h("previoustrack",()=>step(-1));h("nexttrack",()=>step(1));h("play",()=>au.play());h("pause",()=>au.pause());h("seekto",d=>{au.currentTime=d.seekTime});h("seekbackward",()=>{au.currentTime=Math.max(0,au.currentTime-10)});h("seekforward",()=>{au.currentTime=Math.min(au.duration||0,au.currentTime+10)})}
+const msPos=()=>{if(ms&&ms.setPositionState&&isFinite(au.duration))try{ms.setPositionState({duration:au.duration,position:Math.min(au.currentTime,au.duration),playbackRate:au.playbackRate})}catch(e){}};
+au.onloadedmetadata=au.onseeked=msPos;
 mlist.onclick=e=>{const t=e.target.closest(".mt");if(!t)return;const i=+t.dataset.i;
-  const bar=e.target.closest(".mbar");if(bar&&i===cur&&au.duration){const r=bar.getBoundingClientRect();au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration;return}
+  if(e.target.closest(".mbar"))return;
   if(e.target.closest(".ml-b")){const l=mlist.querySelector(`.ml[data-l="${i}"]`);l.hidden=!l.hidden;e.target.closest(".ml-b").classList.toggle("on",!l.hidden);return}
   if(e.target.closest(".mp"))play(i)};
-au.ontimeupdate=()=>{if(cur<0)return;const t=tile(cur);t.querySelector(".mbar i").style.width=(au.currentTime/au.duration*100||0)+"%";t.querySelector("small").textContent=fmt(au.currentTime)+" / "+(fmt(au.duration)||M[cur][2]);mpl.querySelector(".pr i").style.width=(au.currentTime/au.duration*100||0)+"%";mpl.querySelector("small").textContent=t.querySelector("small").textContent};
-au.onplay=au.onpause=ui;au.onended=()=>{const last=cur===M.length-1;if(!last||rep===1){play((cur+1)%M.length);return}reset(cur);au.currentTime=0;ui()};}
+au.ontimeupdate=()=>{if(cur<0||drag)return;const t=tile(cur);t.querySelector(".mbar i").style.width=(au.currentTime/au.duration*100||0)+"%";t.querySelector("small").textContent=fmt(au.currentTime)+" / "+(fmt(au.duration)||M[cur][2]);mpl.querySelector(".pr i").style.width=(au.currentTime/au.duration*100||0)+"%";mpl.querySelector("small").textContent=t.querySelector("small").textContent};
+au.onplay=au.onpause=()=>{if(ms)ms.playbackState=au.paused?"paused":"playing";msPos();ui()};au.onended=()=>{const last=cur===M.length-1;if(!last||rep===1){play((cur+1)%M.length);return}reset(cur);au.currentTime=0;ui()};}
 setTab(tab);
 const h0=decodeURIComponent(location.hash.slice(1));if(byId[h0])setTimeout(()=>openNote(h0),50);
 }
