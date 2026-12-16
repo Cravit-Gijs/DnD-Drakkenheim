@@ -40,17 +40,49 @@ h1{font-size:clamp(30px,6vw,48px);font-weight:800}
 </style>
 <header><div class="wrap">
 <h1>Fellowship of the Drink</h1>
-<p class="sub">Drakkenheim campagne. Tik op een naam voor de notitiepagina.<span id="net">offline</span></p>
-<div class="stats">
+<p class="sub">Drakkenheim campagne<span id="net">offline</span></p>
+</div></header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0 0}
+.tabs .wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tb{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%}
+.tb button{flex:1 0 auto;min-height:44px;background:none;border:0;border-bottom:3px solid transparent;padding:6px 14px;cursor:pointer;font:600 16px "Source Sans 3",sans-serif;color:var(--mut)}
+.tb button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--emb)}
+.srch{display:flex;gap:6px;flex:1 1 100%;padding:6px 0 8px}
+#fBtn{min-height:44px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:0 14px;cursor:pointer}
+#fBtn[aria-expanded=true]{border-color:var(--del);color:var(--del)}
+[data-panel][hidden]{display:none!important}
+.sub2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px 0 4px}
+.sub2 button{flex:none;min-height:40px;border:1px solid var(--line);background:var(--pan);border-radius:20px;padding:4px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sub2 button[aria-pressed=true]{background:var(--pan2);border-color:var(--del)}
+.sub2 i{width:10px;height:10px;border-radius:50%}
+.recap{background:var(--pan);border:1px solid var(--line);border-left:4px solid var(--emb);border-radius:12px;padding:12px 16px}
+.recap h3{font:600 18px "Source Sans 3",sans-serif;margin-bottom:4px}
+.recap p{margin:0;color:var(--mut)}
+</style>
+<nav class="tabs"><div class="wrap">
+<div class="tb" role="tablist">
+<button role="tab" data-tab="ov">Overzicht</button><button role="tab" data-tab="web">Web</button><button role="tab" data-tab="tl">Tijdlijn</button><button role="tab" data-tab="nt">Notities</button>
+</div>
+<div class="srch"><input id="q" type="search" placeholder="Zoek naam of notitie" aria-label="Zoeken"><button id="fBtn" aria-expanded="false">Filters</button></div>
+</div></nav>
+
+<div class="wrap" data-panel="ov">
+<section><div class="stats">
 <div class="st"><b id="sN"></b><span>personages</span></div>
 <div class="st"><b id="sF"></b><span>facties</span></div>
 <div class="st"><b id="sL"></b><span>locaties</span></div>
 <div class="st" style="min-width:180px"><b id="dU"></b><span id="dT"></span><div class="bar"><i id="dB"></i></div></div>
+</div></section>
+<section><h2>Vorige keer</h2><div class="recap" id="recap"></div></section>
+<section><h2>Open draden</h2><ul class="leads" id="leads"></ul></section>
+<section><h2>Bronnen</h2><ul class="log" id="log"></ul></section>
 </div>
-</div></header>
 
 <style>
-.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0}
+.tools{background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0}
+.tools[hidden]{display:none}
 .tools .wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #q{flex:1 1 220px;min-height:44px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px}
 .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%}
@@ -60,8 +92,7 @@ h1{font-size:clamp(30px,6vw,48px);font-weight:800}
 .tl{display:flex;align-items:center;gap:10px;flex:1 1 100%;font-size:14px;color:var(--mut)}.tl input{flex:1;accent-color:var(--del);min-height:36px}.tl b{color:var(--ink);font-weight:600;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
 .tag{display:inline-flex;align-items:center;border-radius:12px;padding:1px 9px;font-size:13px;font-weight:600;border:1px solid currentColor}
 </style>
-<div class="tools"><div class="wrap">
-<input id="q" type="search" placeholder="Zoek naam of notitie" aria-label="Zoeken">
+<div class="tools" id="flt" hidden><div class="wrap">
 <div class="row" id="chips"></div>
 <div class="row" id="tchips"></div>
 <div class="tl"><label for="cs">Wat wisten we na</label><input type="range" id="cs" min="0" step="1"><b id="cl"></b></div>
@@ -78,7 +109,7 @@ h1{font-size:clamp(30px,6vw,48px);font-weight:800}
 #gl{font-size:13px;color:var(--mut);align-self:center;background:#110d18cc;border-radius:8px;padding:2px 8px}
 .hint{font-size:13px;color:var(--mut);margin:6px 2px}
 </style>
-<div class="wrap gwrap">
+<div class="wrap gwrap" data-panel="web">
 <svg id="g" aria-label="Relatieweb"></svg>
 <div class="gbar">
 <button class="gbtn" id="bAll" aria-pressed="true">Hele web</button>
@@ -134,13 +165,14 @@ section h2{font-size:26px;margin-bottom:12px}
 .nw button{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:3px 10px;font-size:13px;cursor:pointer;min-height:32px;display:inline-flex;gap:6px;align-items:center}
 .nw i{width:8px;height:8px;border-radius:50%}
 .log{font-size:14px;color:var(--mut)}
-footer{padding:30px 0 calc(50px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px}
+footer{margin-top:20px;padding:30px 0 calc(50px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px}
 </style>
-<div class="wrap">
+<div class="wrap" data-panel="tl">
 <section><h2>Tijdlijn</h2><p class="none" style="margin-top:-6px">Hoofdstukken 1 tot 9 zijn gereconstrueerd uit het notitieboek, niet elke sessie had notities.</p><ol class="tline" id="tline"></ol></section>
-<section><h2>Open draden</h2><ul class="leads" id="leads"></ul></section>
-<section><h2>Alle notities</h2><div id="lists"></div></section>
-<section><h2>Bronnen</h2><ul class="log" id="log"></ul></section>
+</div>
+<div class="wrap" data-panel="nt">
+<div class="sub2" id="ntabs"></div>
+<div id="lists"></div>
 </div>
 <footer class="wrap">Alleen gebaseerd op eigen speelnotities, geen informatie uit het bronboek. Tags zijn een eerste voorstel en aan te passen.<br>Stand van de gegevens: <span id="ver"></span></footer>
 
@@ -178,6 +210,8 @@ let cur=CH.length-1;
 const cnt=t=>nodes.filter(n=>n.t===t).length;
 sN.textContent=cnt("persoon")+cnt("partij");sF.textContent=cnt("factie");sL.textContent=cnt("locatie");
 dU.textContent=DAGEN.used+" / "+DAGEN.total;dT.textContent=DAGEN.note;dB.style.width=Math.min(100,parseFloat(String(DAGEN.used).replace(/[^\d.]/g,""))/DAGEN.total*100)+"%";
+recap.innerHTML=`<h3>${esc(CH[CH.length-1][1])}</h3><p>${wiki(CH[CH.length-1][2])}</p>`;
+recap.onclick=e=>{const b=e.target.closest(".wl");if(b)go(b.dataset.id)};
 leads.innerHTML=LEADS.map(l=>`<li>${wiki(l)}</li>`).join("");
 log.innerHTML=LOG.map(([d,s])=>`<li>${esc(d)}: ${esc(s)}</li>`).join("");
 
@@ -187,11 +221,17 @@ chips.innerHTML=Object.entries(T).map(([k,[l,c]])=>`<button class="chip" data-t=
 tchips.innerHTML=Object.entries(TAGSET).map(([k,c])=>`<button class="chip" data-g="${k}" aria-pressed="false" style="color:${c}">#${k}</button>`).join("");
 chips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const t=b.dataset.t;on.has(t)?on.delete(t):on.add(t);b.setAttribute("aria-pressed",on.has(t));mode?draw():hl();renderTL()};
 tchips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const t=b.dataset.g;ton.has(t)?ton.delete(t):ton.add(t);b.setAttribute("aria-pressed",ton.has(t));mode?draw():hl();renderTL()};
-document.getElementById("q").oninput=e=>{q=e.target.value.toLowerCase().trim();mode?draw():hl();renderTL()};
+document.getElementById("q").oninput=e=>{q=e.target.value.toLowerCase().trim();if(q&&tab==="ov")setTab("nt");if(q&&nt!=="alle"){nt="alle";renderNtabs()}mode?draw():hl();renderTL()};
 const hit=n=>n.ch<=cur&&on.has(n.t)&&(!ton.size||n.tags.some(t=>ton.has(t)))&&(!q||(n.n+" "+n.d.join(" ")+" "+n.tags.join(" ")).toLowerCase().includes(q));
 
 // lijst
-lists.innerHTML=Object.entries(T).map(([k,[l,c]])=>`<h3 style="font-size:20px;margin:18px 0 10px">${l}</h3><div class="grid">${nodes.filter(n=>n.t===k).sort((a,b)=>a.n.localeCompare(b.n)).map(n=>`<button class="card" data-id="${n.id}"><h3><i style="background:${c}"></i>${mark(esc(n.n))}</h3><p>${mark(esc(n.d.slice(0,2).join(". ")))}</p>${n.tags.length?`<div class="meta">${n.tags.map(tagH).join("")}</div>`:""}</button>`).join("")}</div>`).join("");
+let nt="alle";
+const renderNtabs=()=>{ntabs.innerHTML=[["alle","Alle",""],...Object.entries(T).map(([k,[l,c]])=>[k,l,c])].map(([k,l,c])=>`<button data-k="${k}" aria-pressed="${nt===k}">${c?`<i style="background:${c}"></i>`:""}${l}</button>`).join("");
+  updGroups()};
+function updGroups(){document.querySelectorAll("#lists [data-grp]").forEach(g=>g.hidden=(nt!=="alle"&&g.dataset.grp!==nt)||![...g.querySelectorAll(".card")].some(c=>c.style.display!=="none"))}
+ntabs.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;nt=b.dataset.k;renderNtabs()};
+lists.innerHTML=Object.entries(T).map(([k,[l,c]])=>`<div data-grp="${k}"><h3 style="font-size:20px;margin:18px 0 10px">${l}</h3><div class="grid">${nodes.filter(n=>n.t===k).sort((a,b)=>a.n.localeCompare(b.n)).map(n=>`<button class="card" data-id="${n.id}"><h3><i style="background:${c}"></i>${mark(esc(n.n))}</h3><p>${mark(esc(n.d.slice(0,2).join(". ")))}</p>${n.tags.length?`<div class="meta">${n.tags.map(tagH).join("")}</div>`:""}</button>`).join("")}</div></div>`).join("");
+renderNtabs();
 lists.onclick=e=>{const b=e.target.closest(".card");if(b)go(b.dataset.id)};
 document.getElementById("leads").onclick=e=>{const b=e.target.closest(".wl");if(b)go(b.dataset.id)};
 
@@ -199,7 +239,7 @@ document.getElementById("leads").onclick=e=>{const b=e.target.closest(".wl");if(
 cs.max=CH.length-1;cs.value=cur;
 function renderTL(){cl.textContent=(cur+1)+". "+CH[cur][1];
   tline.innerHTML=CH.map(([k,t,d],i)=>`<li class="${i===cur?"cur":i>cur?"fut":""}"><h3><button data-c="${i}">${i+1}. ${esc(t)}</button></h3><p>${wiki(d)}</p><div class="nw">${nodes.filter(n=>n.ch===i).map(n=>`<button data-id="${n.id}"><i style="background:${col(n.id)}"></i>${mark(esc(n.n))}</button>`).join("")}</div></li>`).join("");
-  document.querySelectorAll(".card").forEach(c=>c.style.display=hit(byId[c.dataset.id])?"":"none");}
+  document.querySelectorAll(".card").forEach(c=>c.style.display=hit(byId[c.dataset.id])?"":"none");updGroups();}
 cs.oninput=()=>{cur=+cs.value;renderTL();draw()};
 tline.onclick=e=>{const c=e.target.closest("[data-c]");if(c){cur=+c.dataset.c;cs.value=cur;renderTL();draw();scrollTo({top:0,behavior:"smooth"});return}const b=e.target.closest("[data-id], .wl");if(b)go(b.dataset.id)};
 renderTL();
@@ -224,6 +264,17 @@ note.onclick=e=>{const b=e.target.closest("[data-id]");if(b)return go(b.dataset.
   if(e.target.id==="nX")closeNote();if(e.target.id==="nBack")history.back();if(e.target.id==="nLoc")setMode(mode?0:1)};
 addEventListener("hashchange",()=>{const id=decodeURIComponent(location.hash.slice(1));byId[id]?openNote(id):closeNote()});
 addEventListener("keydown",e=>{if(e.key==="Escape")closeNote()});
+
+// tabbladen
+let tab="ov";try{tab=localStorage.getItem("tab")||"ov"}catch(e){}
+function setTab(t){tab=t;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  document.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==t);
+  fBtn.hidden=t==="ov";if(t==="ov"){flt.hidden=true;fBtn.setAttribute("aria-expanded","false")}
+  try{localStorage.setItem("tab",t)}catch(e){}
+  if(t==="web")requestAnimationFrame(()=>{lw=0;ro.disconnect();ro.observe(document.getElementById("g"))});
+  scrollTo({top:0})}
+document.querySelector(".tb").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)};
+fBtn.onclick=()=>{flt.hidden=!flt.hidden;fBtn.setAttribute("aria-expanded",!flt.hidden)};
 
 // grafiek
 const svg=d3.select("#g"),root=svg.append("g"),gL=root.append("g"),gN=root.append("g"),gT=root.append("g");
@@ -266,6 +317,7 @@ function hl(){
 }
 svg.on("click",e=>{if(e.target.tagName==="svg"&&!mode)closeNote()});
 let lw=0;const ro=new ResizeObserver(()=>{const w=document.getElementById("g").clientWidth;if(w!==lw){lw=w;draw()}});ro.observe(document.getElementById("g"));
+setTab(tab);
 const h0=decodeURIComponent(location.hash.slice(1));if(byId[h0])setTimeout(()=>openNote(h0),50);
 }
 // offline: service worker
