@@ -1,7 +1,7 @@
 {
-  "name": "Drakkenheim campagne",
+  "name": "Drakkenheim Campaign",
   "short_name": "Drakkenheim",
-  "description": "Campagnelogboek van de Fellowship of the Drink",
+  "description": "Campaign logboek van de Fellowship of the Drink",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",

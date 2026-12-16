@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Drakkenheim campagne</title>
+<title>Drakkenheim Campaign</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#110d18">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,7 +21,6 @@ h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--emb);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-.unc{color:var(--emb)}
 #net{display:none;margin-left:8px;font:600 12px "Source Sans 3",sans-serif;color:var(--emb);border:1px solid var(--emb);border-radius:10px;padding:1px 8px;vertical-align:middle}
 body.offline #net{display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -29,29 +28,30 @@ body.offline #net{display:inline-block}
 </head>
 <body>
 <style>
-header{background:radial-gradient(120% 140% at 80% 0%,#3b1f63 0%,#1a1226 55%,var(--bg) 100%);padding:calc(22px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--line)}
-h1{font-size:clamp(30px,6vw,48px);font-weight:800}
-.sub{color:var(--mut);margin:6px 0 12px}
-.stats{display:flex;flex-wrap:wrap;gap:8px}
-.st{background:#ffffff0d;border:1px solid var(--line);border-radius:10px;padding:6px 12px}
-.st b{display:block;font:800 22px Cinzel,serif;color:var(--emb)}
+.appbar{position:sticky;top:0;z-index:8;background:linear-gradient(180deg,#1c1230 0%,var(--bg) 100%);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 0 10px;box-shadow:0 6px 20px #0006}
+.appbar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 100%}
+.brand img{width:42px;height:42px;border-radius:11px;box-shadow:0 2px 10px #0008}
+.brand h1{font-size:21px;font-weight:800;letter-spacing:.3px}
+.brand p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.srch{display:flex;gap:8px;flex:1 1 100%}
+#q{flex:1 1 auto;min-height:46px;background:var(--pan);border:1px solid var(--line);border-radius:23px;padding:8px 18px 8px 42px;font-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23a89cbd' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M14 14l4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center}
+#fBtn{flex:none;width:46px;height:46px;background:var(--pan);border:1px solid var(--line);border-radius:23px;cursor:pointer;display:grid;place-items:center;color:var(--mut)}
+#fBtn[aria-expanded=true]{border-color:var(--del);color:var(--del);background:#b07cff1f}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#140f1dF2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:4px 0 env(safe-area-inset-bottom)}
+.tb{display:flex;max-width:640px;margin:0 auto}
+.tb button{flex:1;min-height:60px;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 12px "Source Sans 3",sans-serif;color:var(--mut);letter-spacing:.2px}
+.tb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb button[aria-selected=true]{color:var(--emb)}
+.tb button[aria-selected=true] svg{filter:drop-shadow(0 0 6px #ff8a4c88)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+section h2{font:600 13px "Source Sans 3",sans-serif!important;text-transform:uppercase;letter-spacing:1.4px;color:var(--mut);margin-bottom:10px!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr) 2fr;gap:10px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.stats .st:last-child{grid-column:1/-1}}
+.st{background:linear-gradient(160deg,var(--pan2),var(--pan));border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px #0004}
+.st b{display:block;font:800 26px Cinzel,serif;color:var(--emb)}
 .st span{font-size:13px;color:var(--mut)}
-.bar{height:6px;background:#ffffff14;border-radius:3px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--emb)}
-</style>
-<header><div class="wrap">
-<h1>Fellowship of the Drink</h1>
-<p class="sub">Drakkenheim campagne<span id="net">offline</span></p>
-</div></header>
-
-<style>
-.tabs{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0 0}
-.tabs .wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tb{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%}
-.tb button{flex:1 0 auto;min-height:44px;background:none;border:0;border-bottom:3px solid transparent;padding:6px 14px;cursor:pointer;font:600 16px "Source Sans 3",sans-serif;color:var(--mut)}
-.tb button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--emb)}
-.srch{display:flex;gap:6px;flex:1 1 100%;padding:6px 0 8px}
-#fBtn{min-height:44px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:0 14px;cursor:pointer}
-#fBtn[aria-expanded=true]{border-color:var(--del);color:var(--del)}
+.bar{height:6px;background:#ffffff14;border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--del),var(--emb))}
 [data-panel][hidden]{display:none!important}
 .sub2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px 0 4px}
 .sub2 button{flex:none;min-height:40px;border:1px solid var(--line);background:var(--pan);border-radius:20px;padding:4px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -67,15 +67,19 @@ details.done{margin-top:10px}details.done summary{cursor:pointer;color:var(--mut
 .quick button{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:4px 12px;min-height:40px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .quick i{width:9px;height:9px;border-radius:50%}
 .nh #nFav{font-size:20px;color:var(--mut)}.nh #nFav[aria-pressed=true]{color:#f4d35e;border-color:#f4d35e}
-.recap{background:var(--pan);border:1px solid var(--line);border-left:4px solid var(--emb);border-radius:12px;padding:12px 16px}
+.recap{background:linear-gradient(135deg,#3b1f63aa,var(--pan) 70%);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 4px 14px #0004}
 .recap h3{font:600 18px "Source Sans 3",sans-serif;margin-bottom:4px}
 .recap p{margin:0;color:var(--mut)}
 </style>
-<nav class="tabs"><div class="wrap">
-<div class="tb" role="tablist">
-<button role="tab" data-tab="ov">Overzicht</button><button role="tab" data-tab="web">Web</button><button role="tab" data-tab="tl">Tijdlijn</button><button role="tab" data-tab="nt">Notities</button>
-</div>
-<div class="srch"><input id="q" type="search" placeholder="Zoek naam of notitie" aria-label="Zoeken"><button id="fBtn" aria-expanded="false">Filters</button></div>
+<header class="appbar"><div class="wrap">
+<div class="brand"><img src="icons/icon-192.png" alt=""><div><h1>Fellowship of the Drink</h1><p>Drakkenheim Campaign <span id="net">offline</span></p></div></div>
+<div class="srch"><input id="q" type="search" placeholder="Zoek personen, plekken, notities" aria-label="Zoeken"><button id="fBtn" aria-expanded="false" aria-label="Filters"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
+</div></header>
+<nav class="tabs"><div class="tb" role="tablist">
+<button role="tab" data-tab="ov"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Overzicht</button>
+<button role="tab" data-tab="web"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.2 7.2l7.6.4M7.3 8.2l3.6 7.6M16.9 9.2l-3.8 6.6"/></svg>Web</button>
+<button role="tab" data-tab="tl"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><circle cx="12" cy="7" r="2.2"/><circle cx="12" cy="17" r="2.2"/><path d="M14.5 7H20M4 17h5.5"/></svg>Tijdlijn</button>
+<button role="tab" data-tab="nt"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>Notities</button>
 </div></nav>
 
 <div class="wrap" data-panel="ov">
@@ -88,15 +92,13 @@ details.done{margin-top:10px}details.done summary{cursor:pointer;color:var(--mut
 <section><h2>Vorige keer</h2><div class="recap" id="recap"></div></section>
 <section id="secFav" hidden><h2>Favorieten</h2><div class="quick" id="favs"></div></section>
 <section id="secRec" hidden><h2>Recent bekeken</h2><div class="quick" id="recs"></div></section>
-<section><h2>Open draden</h2><p class="none" style="margin-top:-6px">Afvinken wordt op dit apparaat bewaard. Vaste wijzigingen verwerk ik in de gegevens.</p><ul class="leads" id="leads"></ul><details class="done" id="doneW" hidden><summary id="doneS"></summary><ul class="leads" id="leadsDone"></ul></details></section>
-<section><h2>Bronnen</h2><ul class="log" id="log"></ul></section>
+<section><h2>Open draden</h2><ul class="leads" id="leads"></ul><details class="done" id="doneW" hidden><summary id="doneS"></summary><ul class="leads" id="leadsDone"></ul></details></section>
 </div>
 
 <style>
 .tools{background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0}
 .tools[hidden]{display:none}
 .tools .wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#q{flex:1 1 220px;min-height:44px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px}
 .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%}
 .chip{flex:none;min-height:40px;border:1px solid var(--line);background:var(--pan);border-radius:20px;padding:4px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px}
 .chip i{width:10px;height:10px;border-radius:50%}
@@ -129,11 +131,10 @@ details.done{margin-top:10px}details.done summary{cursor:pointer;color:var(--mut
 <button class="gbtn" id="bL2" aria-pressed="false">Lokaal 2 stappen</button>
 <span id="gl"></span>
 </div>
-<p class="hint">Sleep of knijp om te zoomen. Tik op een bol om de notitie te openen. Een ? betekent dat het handschrift onzeker is.</p>
 </div>
 
 <style>
-#note{position:fixed;z-index:20;background:var(--pan);border:1px solid var(--line);overflow:auto;display:none;box-shadow:0 -10px 40px #0009}
+#note{position:fixed;z-index:30;background:var(--pan);border:1px solid var(--line);overflow:auto;display:none;box-shadow:0 -10px 40px #0009}
 #note.open{display:block}
 @media(max-width:999px){#note{left:0;right:0;bottom:0;max-height:82vh;border-radius:18px 18px 0 0;padding:8px 18px calc(28px + env(safe-area-inset-bottom))}}
 @media(min-width:1000px){#note{top:12px;right:12px;bottom:12px;width:420px;border-radius:16px;padding:16px 20px}}
@@ -159,7 +160,7 @@ details.done{margin-top:10px}details.done summary{cursor:pointer;color:var(--mut
 section{padding:26px 0 6px}
 section h2{font-size:26px;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-.card{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
+.card{background:linear-gradient(160deg,var(--pan2),var(--pan));border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px #0004;cursor:pointer;text-align:left;width:100%}
 .card h3{font:600 17px "Source Sans 3",sans-serif;display:flex;align-items:center;gap:8px}
 .card h3 i{width:10px;height:10px;border-radius:50%;flex:none}
 .card p{margin:4px 0 0;font-size:14px;color:var(--mut)}
@@ -180,24 +181,24 @@ section h2{font-size:26px;margin-bottom:12px}
 footer{margin-top:20px;padding:30px 0 calc(50px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px}
 </style>
 <div class="wrap" data-panel="tl">
-<section><h2>Tijdlijn</h2><p class="none" style="margin-top:-6px">Hoofdstukken 1 tot 9 zijn gereconstrueerd uit het notitieboek, niet elke sessie had notities.</p><ol class="tline" id="tline"></ol></section>
+<section><h2>Tijdlijn</h2><ol class="tline" id="tline"></ol></section>
 </div>
 <div class="wrap" data-panel="nt">
 <div class="sub2" id="ntabs"></div>
 <div id="lists"></div>
 </div>
-<footer class="wrap">Alleen gebaseerd op eigen speelnotities, geen informatie uit het bronboek. Tags zijn een eerste voorstel en aan te passen.<br>Stand van de gegevens: <span id="ver"></span></footer>
+
 
 <script src="lib/d3.min.js"></script>
 <script src="data.js"></script>
 <script>
 {
 const {T,DAGEN,LOG,LEADS,N,L,CH,FIRST,TAGSET,TAGS,ALIAS,VERSIE}=window.D;
-ver.textContent=VERSIE;
+
 const netUpd=()=>document.body.classList.toggle("offline",!navigator.onLine);addEventListener("online",netUpd);addEventListener("offline",netUpd);netUpd();
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mark=h=>h.replace(/\?/g,'<span class="unc">?</span>');
+const mark=h=>h;
 const nodes=N.map(([id,t,n,d])=>({id,t,n,d:d?d.split("|"):[],tags:TAGS[id]||[]}));
 const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
 const links=L.filter(([a,b])=>byId[a]&&byId[b]).map(([a,b,l])=>({s:a,t:b,l}));
@@ -237,7 +238,7 @@ renderLeads();
 document.querySelectorAll("#leads,#leadsDone").forEach(u=>u.onclick=e=>{const c=e.target.closest(".ck");
   if(c){const l=leadList.find(x=>x.k===c.dataset.k);const nv=!isAf(l);if(nv===!!l.af)delete ticks[l.k];else ticks[l.k]=nv;st.set("ticks",ticks);renderLeads();return}
   const b=e.target.closest(".wl");if(b)go(b.dataset.id)});
-log.innerHTML=LOG.map(([d,s])=>`<li>${esc(d)}: ${esc(s)}</li>`).join("");
+
 
 // filters
 const on=new Set(Object.keys(T)),ton=new Set();let q="";
@@ -309,6 +310,7 @@ function setTab(t){tab=t;document.querySelectorAll("[data-tab]").forEach(b=>b.se
   if(t==="web")requestAnimationFrame(()=>{lw=0;ro.disconnect();ro.observe(document.getElementById("g"))});
   scrollTo({top:0})}
 document.querySelector(".tb").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)};
+document.querySelector(".appbar").append(flt);flt.style.borderBottom="0";flt.style.background="none";
 fBtn.onclick=()=>{flt.hidden=!flt.hidden;fBtn.setAttribute("aria-expanded",!flt.hidden)};
 
 // grafiek
