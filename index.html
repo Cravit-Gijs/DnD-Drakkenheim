@@ -194,8 +194,9 @@ footer{margin-top:20px;padding:30px 0 calc(50px + env(safe-area-inset-bottom));c
 .mt.on .mp{background:var(--emb)}
 .mp svg{width:22px;height:22px;fill:currentColor}
 .mi{flex:1;min-width:0}
-.mi b{display:block;font:600 17px "Source Sans 3",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi b{display:block;font:600 17px/1.25 "Source Sans 3",sans-serif}
 .mi small{color:var(--mut);font-size:13px}
+.md{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--mut)}.md svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mbar{height:6px;background:#ffffff14;border-radius:3px;margin-top:8px;cursor:pointer;touch-action:none}
 .mbar i{display:block;height:100%;width:0;background:var(--emb);border-radius:3px}
 </style>
@@ -376,7 +377,7 @@ let lw=0;const ro=new ResizeObserver(()=>{const w=document.getElementById("g").c
 // muziek
 {const M=window.D.MUSIC||[],au=new Audio(),urls={};let cur=-1;au.preload="none";
 const ic={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',wait:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>'};
-mlist.innerHTML=M.length?M.map(([f,t,d],i)=>`<div class="mt" data-i="${i}"><button class="mp" aria-label="Afspelen ${esc(t)}">${ic.play}</button><div class="mi"><b>${esc(t)}</b><small>${esc(d||"")}</small><div class="mbar"><i></i></div></div></div>`).join(""):'<p class="none">Nog geen muziek.</p>';
+mlist.innerHTML=M.length?M.map(([f,t,d],i)=>`<div class="mt" data-i="${i}"><button class="mp" aria-label="Afspelen ${esc(t)}">${ic.play}</button><div class="mi"><b>${esc(t)}</b><small>${esc(d||"")}</small><div class="mbar"><i></i></div></div><a class="md" href="music/${encodeURIComponent(f)}" download="${esc(t.replace(/[^\w\s.-]/g,"").trim())}.mp3" aria-label="Download ${esc(t)}"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a></div>`).join(""):'<p class="none">Nog geen muziek.</p>';
 const tile=i=>mlist.querySelector(`.mt[data-i="${i}"]`);
 const fmt=x=>isFinite(x)?Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0"):"";
 function ui(){M.forEach((m,i)=>{const t=tile(i),on=i===cur;t.classList.toggle("on",on);const b=t.querySelector(".mp");b.innerHTML=on&&!au.paused?ic.pause:ic.play;b.setAttribute("aria-label",(on&&!au.paused?"Pauzeren ":"Afspelen ")+M[i][1])})}
