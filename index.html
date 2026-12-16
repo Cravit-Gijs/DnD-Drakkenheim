@@ -38,6 +38,7 @@ body.offline #net{display:inline-block}
 .srch{display:flex;gap:8px;flex:1 1 100%}
 #q{flex:1 1 auto;min-height:46px;background:var(--pan);border:1px solid var(--line);border-radius:23px;padding:8px 18px 8px 42px;font-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23a89cbd' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M14 14l4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center}
 #fBtn{flex:none;width:46px;height:46px;background:var(--pan);border:1px solid var(--line);border-radius:23px;cursor:pointer;display:grid;place-items:center;color:var(--mut)}
+#fBtn[hidden]{display:none}
 #fBtn[aria-expanded=true]{border-color:var(--del);color:var(--del);background:#b07cff1f}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#140f1dF2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:4px 0 env(safe-area-inset-bottom)}
 .tb{display:flex;max-width:640px;margin:0 auto}
@@ -81,6 +82,7 @@ details.done{margin-top:10px}details.done summary{cursor:pointer;color:var(--mut
 <button role="tab" data-tab="web"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.2 7.2l7.6.4M7.3 8.2l3.6 7.6M16.9 9.2l-3.8 6.6"/></svg>Web</button>
 <button role="tab" data-tab="tl"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><circle cx="12" cy="7" r="2.2"/><circle cx="12" cy="17" r="2.2"/><path d="M14.5 7H20M4 17h5.5"/></svg>Tijdlijn</button>
 <button role="tab" data-tab="nt"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>Notities</button>
+<button role="tab" data-tab="mu"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Muziek</button>
 </div></nav>
 
 <div class="wrap" data-panel="ov">
@@ -184,6 +186,22 @@ footer{margin-top:20px;padding:30px 0 calc(50px + env(safe-area-inset-bottom));c
 <div class="wrap" data-panel="tl">
 <section><h2>Tijdlijn</h2><ol class="tline" id="tline"></ol></section>
 </div>
+<style>
+.mlist{display:flex;flex-direction:column;gap:10px}
+.mt{display:flex;align-items:center;gap:14px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.mt.on{border-color:var(--emb);background:linear-gradient(90deg,#ff8a4c14,var(--pan))}
+.mp{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--del);color:#110d18;cursor:pointer;display:grid;place-items:center}
+.mt.on .mp{background:var(--emb)}
+.mp svg{width:22px;height:22px;fill:currentColor}
+.mi{flex:1;min-width:0}
+.mi b{display:block;font:600 17px "Source Sans 3",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi small{color:var(--mut);font-size:13px}
+.mbar{height:6px;background:#ffffff14;border-radius:3px;margin-top:8px;cursor:pointer;touch-action:none}
+.mbar i{display:block;height:100%;width:0;background:var(--emb);border-radius:3px}
+</style>
+<div class="wrap" data-panel="mu">
+<section><h2>Muziek</h2><div class="mlist" id="mlist"></div></section>
+</div>
 <div class="wrap" data-panel="nt">
 <div class="sub2" id="ntabs"></div>
 <div id="lists"></div>
@@ -247,7 +265,7 @@ chips.innerHTML=Object.entries(T).map(([k,[l,c]])=>`<button class="chip" data-t=
 tchips.innerHTML=Object.entries(TAGSET).map(([k,c])=>`<button class="chip" data-g="${k}" aria-pressed="false" style="color:${c}">#${k}</button>`).join("");
 chips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const t=b.dataset.t;on.has(t)?on.delete(t):on.add(t);b.setAttribute("aria-pressed",on.has(t));mode?draw():hl();renderTL()};
 tchips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const t=b.dataset.g;ton.has(t)?ton.delete(t):ton.add(t);b.setAttribute("aria-pressed",ton.has(t));mode?draw():hl();renderTL()};
-document.getElementById("q").oninput=e=>{q=e.target.value.toLowerCase().trim();if(q&&tab==="ov")setTab("nt");if(q&&nt!=="alle"){nt="alle";renderNtabs()}mode?draw():hl();renderTL()};
+document.getElementById("q").oninput=e=>{q=e.target.value.toLowerCase().trim();if(q&&(tab==="ov"||tab==="mu"))setTab("nt");if(q&&nt!=="alle"){nt="alle";renderNtabs()}mode?draw():hl();renderTL()};
 const hit=n=>n.ch<=cur&&on.has(n.t)&&(!ton.size||n.tags.some(t=>ton.has(t)))&&(!q||(n.n+" "+n.d.join(" ")+" "+n.tags.join(" ")).toLowerCase().includes(q));
 
 // lijst
@@ -306,7 +324,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeNote()});
 let tab="ov";try{tab=localStorage.getItem("tab")||"ov"}catch(e){}
 function setTab(t){tab=t;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
   document.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==t);
-  fBtn.hidden=t==="ov";if(t==="ov"){flt.hidden=true;fBtn.setAttribute("aria-expanded","false")}
+  fBtn.hidden=t==="ov"||t==="mu";if(t==="ov"||t==="mu"){flt.hidden=true;fBtn.setAttribute("aria-expanded","false")}
   try{localStorage.setItem("tab",t)}catch(e){}
   if(t==="web")requestAnimationFrame(()=>{lw=0;ro.disconnect();ro.observe(document.getElementById("g"))});
   scrollTo({top:0})}
@@ -355,6 +373,23 @@ function hl(){
 }
 svg.on("click",e=>{if(e.target.tagName==="svg"&&!mode)closeNote()});
 let lw=0;const ro=new ResizeObserver(()=>{const w=document.getElementById("g").clientWidth;if(w!==lw){lw=w;draw()}});ro.observe(document.getElementById("g"));
+// muziek
+{const M=window.D.MUSIC||[],au=new Audio(),urls={};let cur=-1;au.preload="none";
+const ic={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',wait:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>'};
+mlist.innerHTML=M.length?M.map(([f,t,d],i)=>`<div class="mt" data-i="${i}"><button class="mp" aria-label="Afspelen ${esc(t)}">${ic.play}</button><div class="mi"><b>${esc(t)}</b><small>${esc(d||"")}</small><div class="mbar"><i></i></div></div></div>`).join(""):'<p class="none">Nog geen muziek.</p>';
+const tile=i=>mlist.querySelector(`.mt[data-i="${i}"]`);
+const fmt=x=>isFinite(x)?Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0"):"";
+function ui(){M.forEach((m,i)=>{const t=tile(i),on=i===cur;t.classList.toggle("on",on);const b=t.querySelector(".mp");b.innerHTML=on&&!au.paused?ic.pause:ic.play;b.setAttribute("aria-label",(on&&!au.paused?"Pauzeren ":"Afspelen ")+M[i][1])})}
+async function src(i){if(urls[i])return urls[i];const r=await fetch("music/"+M[i][0]);if(!r.ok)throw 0;return urls[i]=URL.createObjectURL(await r.blob())}
+async function play(i){if(i===cur){au.paused?au.play():au.pause();return}
+  au.pause();cur=i;const b=tile(i).querySelector(".mp");b.innerHTML=ic.wait;
+  try{au.src=await src(i);if(cur!==i)return;await au.play()}catch(e){tile(i).querySelector("small").textContent="Niet beschikbaar zonder internet";cur=-1}
+  if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:M[i][1],artist:"Fellowship of the Drink",artwork:[{src:"icons/icon-512.png",sizes:"512x512",type:"image/png"}]});ui()}
+mlist.onclick=e=>{const t=e.target.closest(".mt");if(!t)return;const i=+t.dataset.i;
+  const bar=e.target.closest(".mbar");if(bar&&i===cur&&au.duration){const r=bar.getBoundingClientRect();au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration;return}
+  if(e.target.closest(".mp"))play(i)};
+au.ontimeupdate=()=>{if(cur<0)return;const t=tile(cur);t.querySelector(".mbar i").style.width=(au.currentTime/au.duration*100||0)+"%";t.querySelector("small").textContent=fmt(au.currentTime)+" / "+(fmt(au.duration)||M[cur][2])};
+au.onplay=au.onpause=ui;au.onended=()=>{tile(cur).querySelector(".mbar i").style.width="0";ui()};}
 setTab(tab);
 const h0=decodeURIComponent(location.hash.slice(1));if(byId[h0])setTimeout(()=>openNote(h0),50);
 }
