@@ -57,6 +57,16 @@ h1{font-size:clamp(30px,6vw,48px);font-weight:800}
 .sub2 button{flex:none;min-height:40px;border:1px solid var(--line);background:var(--pan);border-radius:20px;padding:4px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .sub2 button[aria-pressed=true]{background:var(--pan2);border-color:var(--del)}
 .sub2 i{width:10px;height:10px;border-radius:50%}
+.lead{display:flex;gap:10px;align-items:flex-start;margin:4px 0;list-style:none}
+.leads{padding-left:0}
+.ck{flex:none;width:32px;height:32px;margin-top:-3px;border:2px solid var(--line);background:var(--pan);border-radius:8px;cursor:pointer;display:grid;place-items:center;color:var(--bg);font-weight:800}
+.ck[aria-checked=true]{background:var(--del);border-color:var(--del)}
+.lead.af span{color:var(--mut);text-decoration:line-through;text-decoration-color:#a89cbd88}
+details.done{margin-top:10px}details.done summary{cursor:pointer;color:var(--mut);min-height:40px;display:flex;align-items:center}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:4px 12px;min-height:40px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.quick i{width:9px;height:9px;border-radius:50%}
+.nh #nFav{font-size:20px;color:var(--mut)}.nh #nFav[aria-pressed=true]{color:#f4d35e;border-color:#f4d35e}
 .recap{background:var(--pan);border:1px solid var(--line);border-left:4px solid var(--emb);border-radius:12px;padding:12px 16px}
 .recap h3{font:600 18px "Source Sans 3",sans-serif;margin-bottom:4px}
 .recap p{margin:0;color:var(--mut)}
@@ -76,7 +86,9 @@ h1{font-size:clamp(30px,6vw,48px);font-weight:800}
 <div class="st" style="min-width:180px"><b id="dU"></b><span id="dT"></span><div class="bar"><i id="dB"></i></div></div>
 </div></section>
 <section><h2>Vorige keer</h2><div class="recap" id="recap"></div></section>
-<section><h2>Open draden</h2><ul class="leads" id="leads"></ul></section>
+<section id="secFav" hidden><h2>Favorieten</h2><div class="quick" id="favs"></div></section>
+<section id="secRec" hidden><h2>Recent bekeken</h2><div class="quick" id="recs"></div></section>
+<section><h2>Open draden</h2><p class="none" style="margin-top:-6px">Afvinken wordt op dit apparaat bewaard. Vaste wijzigingen verwerk ik in de gegevens.</p><ul class="leads" id="leads"></ul><details class="done" id="doneW" hidden><summary id="doneS"></summary><ul class="leads" id="leadsDone"></ul></details></section>
 <section><h2>Bronnen</h2><ul class="log" id="log"></ul></section>
 </div>
 
@@ -212,7 +224,19 @@ sN.textContent=cnt("persoon")+cnt("partij");sF.textContent=cnt("factie");sL.text
 dU.textContent=DAGEN.used+" / "+DAGEN.total;dT.textContent=DAGEN.note;dB.style.width=Math.min(100,parseFloat(String(DAGEN.used).replace(/[^\d.]/g,""))/DAGEN.total*100)+"%";
 recap.innerHTML=`<h3>${esc(CH[CH.length-1][1])}</h3><p>${wiki(CH[CH.length-1][2])}</p>`;
 recap.onclick=e=>{const b=e.target.closest(".wl");if(b)go(b.dataset.id)};
-leads.innerHTML=LEADS.map(l=>`<li>${wiki(l)}</li>`).join("");
+const st={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const hkey=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;return "l"+(h>>>0).toString(36)};
+const leadList=LEADS.map(l=>typeof l==="string"?{t:l,af:false}:l).map(l=>({...l,k:hkey(l.t)}));
+let ticks=st.get("ticks",{});
+const isAf=l=>l.k in ticks?ticks[l.k]:!!l.af;
+const leadH=l=>`<li class="lead${isAf(l)?" af":""}"><button class="ck" role="checkbox" aria-checked="${isAf(l)}" data-k="${l.k}" aria-label="Afgerond">${isAf(l)?"✓":""}</button><span>${wiki(l.t)}</span></li>`;
+function renderLeads(){const o=leadList.filter(l=>!isAf(l)),d=leadList.filter(isAf);
+  leads.innerHTML=o.map(leadH).join("")||`<li class="none" style="list-style:none">Alles afgevinkt.</li>`;
+  leadsDone.innerHTML=d.map(leadH).join("");doneW.hidden=!d.length;doneS.textContent=`Afgerond (${d.length})`}
+renderLeads();
+document.querySelectorAll("#leads,#leadsDone").forEach(u=>u.onclick=e=>{const c=e.target.closest(".ck");
+  if(c){const l=leadList.find(x=>x.k===c.dataset.k);const nv=!isAf(l);if(nv===!!l.af)delete ticks[l.k];else ticks[l.k]=nv;st.set("ticks",ticks);renderLeads();return}
+  const b=e.target.closest(".wl");if(b)go(b.dataset.id)});
 log.innerHTML=LOG.map(([d,s])=>`<li>${esc(d)}: ${esc(s)}</li>`).join("");
 
 // filters
@@ -225,15 +249,23 @@ document.getElementById("q").oninput=e=>{q=e.target.value.toLowerCase().trim();i
 const hit=n=>n.ch<=cur&&on.has(n.t)&&(!ton.size||n.tags.some(t=>ton.has(t)))&&(!q||(n.n+" "+n.d.join(" ")+" "+n.tags.join(" ")).toLowerCase().includes(q));
 
 // lijst
+let favs=st.get("favs",[]),recs=st.get("recs",[]);
+const chipH=id=>byId[id]?`<button data-id="${id}"><i style="background:${col(id)}"></i>${mark(esc(byId[id].n))}</button>`:"";
+function renderQuick(){favs=favs.filter(id=>byId[id]);recs=recs.filter(id=>byId[id]);
+  document.getElementById("favs").innerHTML=favs.map(chipH).join("");secFav.hidden=!favs.length;
+  document.getElementById("recs").innerHTML=recs.map(chipH).join("");secRec.hidden=!recs.length;
+  document.querySelectorAll(".card").forEach(c=>c.dataset.fav=favs.includes(c.dataset.id)?"1":"")}
+document.querySelectorAll("#favs,#recs").forEach(q=>q.onclick=e=>{const b=e.target.closest("[data-id]");if(b)go(b.dataset.id)});
 let nt="alle";
-const renderNtabs=()=>{ntabs.innerHTML=[["alle","Alle",""],...Object.entries(T).map(([k,[l,c]])=>[k,l,c])].map(([k,l,c])=>`<button data-k="${k}" aria-pressed="${nt===k}">${c?`<i style="background:${c}"></i>`:""}${l}</button>`).join("");
+const renderNtabs=()=>{ntabs.innerHTML=[["alle","Alle",""],["fav","★ Favorieten",""],...Object.entries(T).map(([k,[l,c]])=>[k,l,c])].map(([k,l,c])=>`<button data-k="${k}" aria-pressed="${nt===k}">${c?`<i style="background:${c}"></i>`:""}${l}</button>`).join("");
   updGroups()};
-function updGroups(){document.querySelectorAll("#lists [data-grp]").forEach(g=>g.hidden=(nt!=="alle"&&g.dataset.grp!==nt)||![...g.querySelectorAll(".card")].some(c=>c.style.display!=="none"))}
+function updGroups(){document.querySelectorAll("#lists [data-grp]").forEach(g=>g.hidden=(nt!=="alle"&&nt!=="fav"&&g.dataset.grp!==nt)||![...g.querySelectorAll(".card")].some(c=>c.style.display!=="none"&&(nt!=="fav"||c.dataset.fav)))
+  document.querySelectorAll("#lists .card").forEach(c=>c.hidden=nt==="fav"&&!c.dataset.fav)}
 ntabs.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;nt=b.dataset.k;renderNtabs()};
 lists.innerHTML=Object.entries(T).map(([k,[l,c]])=>`<div data-grp="${k}"><h3 style="font-size:20px;margin:18px 0 10px">${l}</h3><div class="grid">${nodes.filter(n=>n.t===k).sort((a,b)=>a.n.localeCompare(b.n)).map(n=>`<button class="card" data-id="${n.id}"><h3><i style="background:${c}"></i>${mark(esc(n.n))}</h3><p>${mark(esc(n.d.slice(0,2).join(". ")))}</p>${n.tags.length?`<div class="meta">${n.tags.map(tagH).join("")}</div>`:""}</button>`).join("")}</div></div>`).join("");
-renderNtabs();
+renderQuick();renderNtabs();
 lists.onclick=e=>{const b=e.target.closest(".card");if(b)go(b.dataset.id)};
-document.getElementById("leads").onclick=e=>{const b=e.target.closest(".wl");if(b)go(b.dataset.id)};
+
 
 // tijdlijn
 cs.max=CH.length-1;cs.value=cur;
@@ -249,19 +281,22 @@ const relList=(arr,empty)=>arr.length?`<div class="rel">${arr.map(r=>`<button da
 function openNote(id){
   const n=byId[id];if(!n)return;sel=id;
   const o=out(id),i=inc(id),linked=new Set([...o,...i].map(r=>r.o.id)),men=mentions(id).filter(m=>!linked.has(m.id));
-  note.innerHTML=`<div class="grab"></div><div class="nh"><button id="nBack" aria-label="Terug">←</button><span class="meta" style="flex:1"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col(id)}"></i>${esc(T[n.t][0])}</span><button id="nLoc">Lokaal</button><button id="nX" aria-label="Sluiten">✕</button></div>
+  note.innerHTML=`<div class="grab"></div><div class="nh"><button id="nBack" aria-label="Terug">←</button><span class="meta" style="flex:1"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col(id)}"></i>${esc(T[n.t][0])}</span><button id="nFav" aria-pressed="${favs.includes(id)}" aria-label="Favoriet">${favs.includes(id)?"★":"☆"}</button><button id="nLoc">Lokaal</button><button id="nX" aria-label="Sluiten">✕</button></div>
   <h2>${mark(esc(n.n))}</h2><div class="meta">${n.tags.map(tagH).join("")}<span>Eerst: ${esc(CH[n.ch][1])}</span></div>
   ${n.d.length?`<ul>${n.d.map(x=>`<li>${wiki(x,id)}</li>`).join("")}</ul>`:`<p class="none">Nog geen notities.</p>`}
   <h3>Verwijst naar (${o.length})</h3>${relList(o,"Geen.")}
   <h3>Gelinkt vanuit (${i.length})</h3>${relList(i,"Geen backlinks.")}
   ${men.length?`<h3>Genoemd in (${men.length})</h3>${relList(men.map(m=>({o:m,l:""})),"")}`:""}`;
   note.classList.add("open");note.scrollTop=0;
+  recs=[id,...recs.filter(x=>x!==id)].slice(0,8);st.set("recs",recs);renderQuick();
   if(mode)draw();else hl();
 }
 function closeNote(){note.classList.remove("open");sel=null;if(location.hash)history.replaceState(null,"",location.pathname+location.search);if(mode)setMode(0);else hl()}
 function go(id){if(location.hash==="#"+id)openNote(id);else location.hash=id}
 note.onclick=e=>{const b=e.target.closest("[data-id]");if(b)return go(b.dataset.id);
-  if(e.target.id==="nX")closeNote();if(e.target.id==="nBack")history.back();if(e.target.id==="nLoc")setMode(mode?0:1)};
+  if(e.target.id==="nX")closeNote();if(e.target.id==="nBack")history.back();if(e.target.id==="nLoc")setMode(mode?0:1);
+  if(e.target.id==="nFav"){favs=favs.includes(sel)?favs.filter(x=>x!==sel):[...favs,sel];st.set("favs",favs);renderQuick();updGroups();
+    e.target.setAttribute("aria-pressed",favs.includes(sel));e.target.textContent=favs.includes(sel)?"★":"☆"}};
 addEventListener("hashchange",()=>{const id=decodeURIComponent(location.hash.slice(1));byId[id]?openNote(id):closeNote()});
 addEventListener("keydown",e=>{if(e.key==="Escape")closeNote()});
 
