@@ -209,7 +209,7 @@ FIRST:{s2:"qm costas rn crystal holger karin",
  s19:"mike osiris charlotte baltazar pony",
  s22:"wezen wicked bende piano"},
 // Muziek: [bestand in map music, titel, duur]
-MUSIC:[["realistic-version.mp3","Drakkenheim Theme song - Realistic Version","3:19"]],
+MUSIC:[["realistic-version.mp3","Drakkenheim Theme song - Realistic Version","3:19"],["groundhog-day-black-ivory.mp3","Groundhog Day at the Black Ivory","4:07"]],
 TAGSET:{vijand:"#ff6b6b",bondgenoot:"#62d39b",dood:"#9aa0a6",quest:"#f4d35e",verdacht:"#ff8a4c",handel:"#6fc3ff"},
 TAGS:{hl:["vijand"],chadd:["vijand","verdacht"],drexel:["vijand"],anson:["vijand"],slovak:["vijand"],wezen:["vijand"],petra:["dood"],tanzi:["bondgenoot"],ratten:["bondgenoot"],rkoning:["bondgenoot"],hm:["bondgenoot"],
  oscar:["handel","quest"],qm:["handel"],expurgo:["handel"],adel:["handel"],crystal:["handel"],felix:["quest"],scepter:["quest"],eldric:["quest"],lilly:["quest"],bleek:["quest"],tweeling:["verdacht","quest"],arend:["quest"],troll:["handel"]},
