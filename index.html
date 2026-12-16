@@ -46,7 +46,13 @@ body.offline #net{display:inline-block}
 .tb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tb button[aria-selected=true]{color:var(--emb)}
 .tb button[aria-selected=true] svg{filter:drop-shadow(0 0 6px #ff8a4c88)}
-body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}body.mpl{padding-bottom:calc(152px + env(safe-area-inset-bottom))}
+#mpl{display:flex;align-items:center;gap:8px;max-width:640px;margin:0 auto;padding:6px 12px 8px;border-bottom:1px solid var(--line);position:relative}#mpl[hidden]{display:none}
+#mpl .ti{flex:1;min-width:0;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;min-height:48px;padding:0}
+#mpl .ti b{display:block;font:600 15px/1.2 "Source Sans 3",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mpl .ti small{color:var(--mut);font-size:12px}
+#mpl button.c{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}#mpl button.c svg{width:24px;height:24px;fill:currentColor}
+#mpl button.c.pp{background:var(--del);color:#110d18;width:52px;height:52px}#mpl button.c:disabled{opacity:.35;cursor:default}
+#mpl .pr{position:absolute;left:0;right:0;top:-1px;height:3px;background:#ffffff14}#mpl .pr i{display:block;height:100%;width:0;background:var(--emb)}
 section h2{font:600 13px "Source Sans 3",sans-serif!important;text-transform:uppercase;letter-spacing:1.4px;color:var(--mut);margin-bottom:10px!important}
 .stats{display:grid;grid-template-columns:repeat(3,1fr) 2fr;gap:10px}
 @media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.stats .st:last-child{grid-column:1/-1}}
@@ -77,7 +83,7 @@ details.done{margin-top:10px}details.done summary{cursor:pointer;color:var(--mut
 <div class="brand"><img src="icons/icon-192.png" alt=""><div><h1>Fellowship of the Drink</h1><p>Drakkenheim Campaign <span id="net">offline</span></p></div></div>
 <div class="srch"><input id="q" type="search" placeholder="Zoek personen, plekken, notities" aria-label="Zoeken"><button id="fBtn" aria-expanded="false" aria-label="Filters"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
 </div></header>
-<nav class="tabs"><div class="tb" role="tablist">
+<nav class="tabs"><div id="mpl" hidden><div class="pr"><i></i></div><button class="ti" id="mplT" aria-label="Naar muziek"><b></b><small></small></button><button class="c" id="mplP" aria-label="Vorige"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="c pp" id="mplX" aria-label="Afspelen"></button><button class="c" id="mplN" aria-label="Volgende"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div><div class="tb" role="tablist">
 <button role="tab" data-tab="ov"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Overzicht</button>
 <button role="tab" data-tab="web"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.2 7.2l7.6.4M7.3 8.2l3.6 7.6M16.9 9.2l-3.8 6.6"/></svg>Web</button>
 <button role="tab" data-tab="tl"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><circle cx="12" cy="7" r="2.2"/><circle cx="12" cy="17" r="2.2"/><path d="M14.5 7H20M4 17h5.5"/></svg>Tijdlijn</button>
@@ -381,18 +387,22 @@ const ic={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:
 mlist.innerHTML=M.length?M.map(([f,t,d],i)=>`<div class="mt" data-i="${i}"><button class="mp" aria-label="Afspelen ${esc(t)}">${ic.play}</button><div class="mi"><b>${esc(t)}</b><small>${esc(d||"")}</small><div class="mbar"><i></i></div></div>${L[f]?`<button class="md ml-b" aria-label="Songtekst ${esc(t)}"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h9M5 18h6"/></svg></button>`:""}<a class="md" href="music/${encodeURIComponent(f)}" download="${esc(t.replace(/[^\w\s.-]/g,"").trim())}.mp3" aria-label="Download ${esc(t)}"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a></div>${L[f]?`<div class="ml" data-l="${i}" hidden>${lyr(L[f])}</div>`:""}`).join(""):'<p class="none">Nog geen muziek.</p>';
 const tile=i=>mlist.querySelector(`.mt[data-i="${i}"]`);
 const fmt=x=>isFinite(x)?Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0"):"";
-function ui(){M.forEach((m,i)=>{const t=tile(i),on=i===cur;t.classList.toggle("on",on);const b=t.querySelector(".mp");b.innerHTML=on&&!au.paused?ic.pause:ic.play;b.setAttribute("aria-label",(on&&!au.paused?"Pauzeren ":"Afspelen ")+M[i][1])})}
+function reset(i){const t=tile(i);t.querySelector(".mbar i").style.width="0";t.querySelector("small").textContent=M[i][2]||""}
+function ui(){const on=cur>=0;mpl.hidden=!on;document.body.classList.toggle("mpl",on);if(on){mpl.querySelector("b").textContent=M[cur][1];mplX.innerHTML=au.paused?ic.play:ic.pause;mplX.setAttribute("aria-label",au.paused?"Afspelen":"Pauzeren");mplP.disabled=M.length<2;mplN.disabled=M.length<2}M.forEach((m,i)=>{const t=tile(i),on=i===cur;t.classList.toggle("on",on);const b=t.querySelector(".mp");b.innerHTML=on&&!au.paused?ic.pause:ic.play;b.setAttribute("aria-label",(on&&!au.paused?"Pauzeren ":"Afspelen ")+M[i][1])})}
 async function src(i){if(urls[i])return urls[i];const r=await fetch("music/"+M[i][0]);if(!r.ok)throw 0;return urls[i]=URL.createObjectURL(await r.blob())}
 async function play(i){if(i===cur){au.paused?au.play():au.pause();return}
-  au.pause();cur=i;const b=tile(i).querySelector(".mp");b.innerHTML=ic.wait;
+  au.pause();if(cur>=0)reset(cur);au.currentTime=0;cur=i;const b=tile(i).querySelector(".mp");b.innerHTML=ic.wait;
   try{au.src=await src(i);if(cur!==i)return;await au.play()}catch(e){tile(i).querySelector("small").textContent="Niet beschikbaar zonder internet";cur=-1}
   if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:M[i][1],artist:"Fellowship of the Drink",artwork:[{src:"icons/icon-512.png",sizes:"512x512",type:"image/png"}]});ui()}
+const step=d=>{if(cur<0||M.length<2)return;if(d<0&&au.currentTime>3){au.currentTime=0;return}play((cur+d+M.length)%M.length)};
+mplP.onclick=()=>step(-1);mplN.onclick=()=>step(1);mplX.onclick=()=>{if(cur>=0)play(cur)};mplT.onclick=()=>setTab("mu");
+if("mediaSession" in navigator){try{navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1));navigator.mediaSession.setActionHandler("nexttrack",()=>step(1))}catch(e){}}
 mlist.onclick=e=>{const t=e.target.closest(".mt");if(!t)return;const i=+t.dataset.i;
   const bar=e.target.closest(".mbar");if(bar&&i===cur&&au.duration){const r=bar.getBoundingClientRect();au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration;return}
   if(e.target.closest(".ml-b")){const l=mlist.querySelector(`.ml[data-l="${i}"]`);l.hidden=!l.hidden;e.target.closest(".ml-b").classList.toggle("on",!l.hidden);return}
   if(e.target.closest(".mp"))play(i)};
-au.ontimeupdate=()=>{if(cur<0)return;const t=tile(cur);t.querySelector(".mbar i").style.width=(au.currentTime/au.duration*100||0)+"%";t.querySelector("small").textContent=fmt(au.currentTime)+" / "+(fmt(au.duration)||M[cur][2])};
-au.onplay=au.onpause=ui;au.onended=()=>{tile(cur).querySelector(".mbar i").style.width="0";ui()};}
+au.ontimeupdate=()=>{if(cur<0)return;const t=tile(cur);t.querySelector(".mbar i").style.width=(au.currentTime/au.duration*100||0)+"%";t.querySelector("small").textContent=fmt(au.currentTime)+" / "+(fmt(au.duration)||M[cur][2]);mpl.querySelector(".pr i").style.width=(au.currentTime/au.duration*100||0)+"%";mpl.querySelector("small").textContent=t.querySelector("small").textContent};
+au.onplay=au.onpause=ui;au.onended=()=>{reset(cur);au.currentTime=0;ui()};}
 setTab(tab);
 const h0=decodeURIComponent(location.hash.slice(1));if(byId[h0])setTimeout(()=>openNote(h0),50);
 }
