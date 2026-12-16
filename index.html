@@ -24,6 +24,7 @@ button,input{font:inherit;color:inherit}
 #net{display:none;margin-left:8px;font:600 12px "Source Sans 3",sans-serif;color:var(--emb);border:1px solid var(--emb);border-radius:10px;padding:1px 8px;vertical-align:middle}
 body.offline #net{display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tline li.kort{padding-bottom:10px}.tline li.kort h3{font-size:15px;font-weight:400;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -218,7 +219,7 @@ const wiki=(txt,self)=>mark(esc(txt).replace(rx,m=>{const id=tmap.get(m.toLowerC
 const mentions=id=>nodes.filter(n=>n.id!==id&&n.d.some(x=>{rx.lastIndex=0;let m;while((m=rx.exec(esc(x))))if(tmap.get(m[0].toLowerCase())===id)return true;return false}));
 
 const chOf={};Object.entries(FIRST).forEach(([c,v])=>v.split(/\s+/).forEach(id=>chOf[id]=c));
-const ci=Object.fromEntries(CH.map((c,i)=>[c[0],i]));nodes.forEach(n=>n.ch=ci[chOf[n.id]||'h1']);
+const ci=Object.fromEntries(CH.map((c,i)=>[c[0],i]));nodes.forEach(n=>n.ch=ci[chOf[n.id]||CH[0][0]]);
 let cur=CH.length-1;
 const cnt=t=>nodes.filter(n=>n.t===t).length;
 sN.textContent=cnt("persoon")+cnt("partij");sF.textContent=cnt("factie");sL.textContent=cnt("locatie");
@@ -271,7 +272,7 @@ lists.onclick=e=>{const b=e.target.closest(".card");if(b)go(b.dataset.id)};
 // tijdlijn
 cs.max=CH.length-1;cs.value=cur;
 function renderTL(){cl.textContent=(cur+1)+". "+CH[cur][1];
-  tline.innerHTML=CH.map(([k,t,d],i)=>`<li class="${i===cur?"cur":i>cur?"fut":""}"><h3><button data-c="${i}">${i+1}. ${esc(t)}</button></h3><p>${wiki(d)}</p><div class="nw">${nodes.filter(n=>n.ch===i).map(n=>`<button data-id="${n.id}"><i style="background:${col(n.id)}"></i>${mark(esc(n.n))}</button>`).join("")}</div></li>`).join("");
+  tline.innerHTML=CH.map(([k,t,d],i)=>`<li class="${i===cur?"cur":i>cur?"fut":""}${d?"":" kort"}"><h3><button data-c="${i}">${i+1}. ${esc(t)}</button></h3>${d?`<p>${wiki(d)}</p>`:""}<div class="nw">${nodes.filter(n=>n.ch===i).map(n=>`<button data-id="${n.id}"><i style="background:${col(n.id)}"></i>${mark(esc(n.n))}</button>`).join("")}</div></li>`).join("");
   document.querySelectorAll(".card").forEach(c=>c.style.display=hit(byId[c.dataset.id])?"":"none");updGroups();}
 cs.oninput=()=>{cur=+cs.value;renderTL();draw()};
 tline.onclick=e=>{const c=e.target.closest("[data-c]");if(c){cur=+c.dataset.c;cs.value=cur;renderTL();draw();scrollTo({top:0,behavior:"smooth"});return}const b=e.target.closest("[data-id], .wl");if(b)go(b.dataset.id)};
