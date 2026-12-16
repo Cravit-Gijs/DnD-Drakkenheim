@@ -187,6 +187,7 @@ footer{margin-top:20px;padding:30px 0 calc(50px + env(safe-area-inset-bottom));c
 <section><h2>Tijdlijn</h2><ol class="tline" id="tline"></ol></section>
 </div>
 <style>
+.ml{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:8px 18px 16px;margin-top:-4px;line-height:1.55}.ml h4{margin:14px 0 4px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--emb)}.ml p{margin:0}.ml i{color:var(--mut)}.ml-b.on{border-color:var(--emb);color:var(--emb)}button.md{background:none;cursor:pointer}
 .mlist{display:flex;flex-direction:column;gap:10px}
 .mt{display:flex;align-items:center;gap:14px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .mt.on{border-color:var(--emb);background:linear-gradient(90deg,#ff8a4c14,var(--pan))}
@@ -375,9 +376,9 @@ function hl(){
 svg.on("click",e=>{if(e.target.tagName==="svg"&&!mode)closeNote()});
 let lw=0;const ro=new ResizeObserver(()=>{const w=document.getElementById("g").clientWidth;if(w!==lw){lw=w;draw()}});ro.observe(document.getElementById("g"));
 // muziek
-{const M=window.D.MUSIC||[],au=new Audio(),urls={};let cur=-1;au.preload="none";
+{const M=window.D.MUSIC||[],L=window.D.LYRICS||{},lyr=x=>x.split("\n").map(r=>r.startsWith("# ")?`<h4>${esc(r.slice(2))}</h4>`:/^_.*_$/.test(r)?`<p><i>${esc(r.slice(1,-1))}</i></p>`:r?`<p>${esc(r)}</p>`:"").join(""),au=new Audio(),urls={};let cur=-1;au.preload="none";
 const ic={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',wait:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>'};
-mlist.innerHTML=M.length?M.map(([f,t,d],i)=>`<div class="mt" data-i="${i}"><button class="mp" aria-label="Afspelen ${esc(t)}">${ic.play}</button><div class="mi"><b>${esc(t)}</b><small>${esc(d||"")}</small><div class="mbar"><i></i></div></div><a class="md" href="music/${encodeURIComponent(f)}" download="${esc(t.replace(/[^\w\s.-]/g,"").trim())}.mp3" aria-label="Download ${esc(t)}"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a></div>`).join(""):'<p class="none">Nog geen muziek.</p>';
+mlist.innerHTML=M.length?M.map(([f,t,d],i)=>`<div class="mt" data-i="${i}"><button class="mp" aria-label="Afspelen ${esc(t)}">${ic.play}</button><div class="mi"><b>${esc(t)}</b><small>${esc(d||"")}</small><div class="mbar"><i></i></div></div>${L[f]?`<button class="md ml-b" aria-label="Songtekst ${esc(t)}"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h9M5 18h6"/></svg></button>`:""}<a class="md" href="music/${encodeURIComponent(f)}" download="${esc(t.replace(/[^\w\s.-]/g,"").trim())}.mp3" aria-label="Download ${esc(t)}"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a></div>${L[f]?`<div class="ml" data-l="${i}" hidden>${lyr(L[f])}</div>`:""}`).join(""):'<p class="none">Nog geen muziek.</p>';
 const tile=i=>mlist.querySelector(`.mt[data-i="${i}"]`);
 const fmt=x=>isFinite(x)?Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0"):"";
 function ui(){M.forEach((m,i)=>{const t=tile(i),on=i===cur;t.classList.toggle("on",on);const b=t.querySelector(".mp");b.innerHTML=on&&!au.paused?ic.pause:ic.play;b.setAttribute("aria-label",(on&&!au.paused?"Pauzeren ":"Afspelen ")+M[i][1])})}
@@ -388,6 +389,7 @@ async function play(i){if(i===cur){au.paused?au.play():au.pause();return}
   if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:M[i][1],artist:"Fellowship of the Drink",artwork:[{src:"icons/icon-512.png",sizes:"512x512",type:"image/png"}]});ui()}
 mlist.onclick=e=>{const t=e.target.closest(".mt");if(!t)return;const i=+t.dataset.i;
   const bar=e.target.closest(".mbar");if(bar&&i===cur&&au.duration){const r=bar.getBoundingClientRect();au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration;return}
+  if(e.target.closest(".ml-b")){const l=mlist.querySelector(`.ml[data-l="${i}"]`);l.hidden=!l.hidden;e.target.closest(".ml-b").classList.toggle("on",!l.hidden);return}
   if(e.target.closest(".mp"))play(i)};
 au.ontimeupdate=()=>{if(cur<0)return;const t=tile(cur);t.querySelector(".mbar i").style.width=(au.currentTime/au.duration*100||0)+"%";t.querySelector("small").textContent=fmt(au.currentTime)+" / "+(fmt(au.duration)||M[cur][2])};
 au.onplay=au.onpause=ui;au.onended=()=>{tile(cur).querySelector(".mbar i").style.width="0";ui()};}
