@@ -1,6 +1,6 @@
 // Netwerk eerst, zodat de app bij internet altijd de nieuwste gegevens toont.
 // Zonder internet valt hij terug op de laatst opgeslagen versie.
-const C = "drakkenheim-v20";
+const C = "drakkenheim-v21";
 const FILES = ["./", "index.html", "data.js", "lib/d3.min.js", "manifest.webmanifest",
   "fonts/cinzel-latin-600-normal.woff2", "fonts/cinzel-latin-800-normal.woff2",
   "fonts/source-sans-3-latin-400-normal.woff2", "fonts/source-sans-3-latin-600-normal.woff2",

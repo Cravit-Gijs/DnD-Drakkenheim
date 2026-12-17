@@ -84,6 +84,7 @@ details.done{margin-top:10px}details.done summary{cursor:pointer;color:var(--mut
 <div class="brand"><img src="icons/icon-192.png" alt=""><div><h1>Fellowship of the Drink</h1><p>Drakkenheim Campaign <span id="net">offline</span></p></div></div>
 <div class="srch"><input id="q" type="search" placeholder="Zoek personen, plekken, notities" aria-label="Zoeken"><button id="fBtn" aria-expanded="false" aria-label="Filters"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
 </div></header>
+<div id="lbox" role="dialog" aria-label="Afbeelding"><img id="lboxI" alt=""><button id="lboxX" aria-label="Sluiten">✕</button></div>
 <nav class="tabs"><div id="mpl" hidden><div class="pr"><i></i></div><button class="ti" id="mplT" aria-label="Naar muziek"><b></b><small></small></button><button class="c" id="mplP" aria-label="Vorige"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="c pp" id="mplX" aria-label="Afspelen"></button><button class="c" id="mplN" aria-label="Volgende"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><button class="c rp" id="mplR" aria-label="Herhalen uit"></button></div><div class="tb" role="tablist">
 <button role="tab" data-tab="ov"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Overzicht</button>
 <button role="tab" data-tab="web"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.2 7.2l7.6.4M7.3 8.2l3.6 7.6M16.9 9.2l-3.8 6.6"/></svg>Web</button>
@@ -153,6 +154,11 @@ details.done{margin-top:10px}details.done summary{cursor:pointer;color:var(--mut
 .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 0}
 @media(min-width:1000px){.grab{display:none}}
 #note h2{font-size:26px;margin:6px 0 8px}
+.gal{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:6px 0 10px}.gal button{flex:none;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--pan2);cursor:zoom-in}
+.gal img{display:block;height:220px;max-width:85vw;width:auto;object-fit:cover}.gal.one img{height:auto;max-height:320px;max-width:100%}.gal figcaption{font-size:12px;color:var(--mut);padding:4px 8px;text-align:left}
+#lbox{position:fixed;inset:0;z-index:60;background:#000e;display:none;overflow:auto;touch-action:pinch-zoom pan-x pan-y}#lbox.open{display:grid;place-items:center}#lbox img{max-width:100vw;max-height:100vh;object-fit:contain}
+#lbox button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#1b1526cc;color:var(--ink);font-size:20px;cursor:pointer}
+.card .av{float:right;width:52px;height:52px;border-radius:10px;object-fit:cover;margin:0 0 6px 10px;border:1px solid var(--line)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
 #note ul{padding-left:18px;margin:10px 0}
 #note li{margin:4px 0}
@@ -224,7 +230,7 @@ footer{margin-top:20px;padding:30px 0 calc(50px + env(safe-area-inset-bottom));c
 <script src="data.js"></script>
 <script>
 {
-const {T,DAGEN,LOG,LEADS,N,L,CH,FIRST,TAGSET,TAGS,ALIAS,VERSIE}=window.D;
+const IMG=window.D.IMG||{};const {T,DAGEN,LOG,LEADS,N,L,CH,FIRST,TAGSET,TAGS,ALIAS,VERSIE}=window.D;
 
 const netUpd=()=>document.body.classList.toggle("offline",!navigator.onLine);addEventListener("online",netUpd);addEventListener("offline",netUpd);netUpd();
 
@@ -296,7 +302,7 @@ const renderNtabs=()=>{ntabs.innerHTML=[["alle","Alle",""],["fav","★ Favoriete
 function updGroups(){document.querySelectorAll("#lists [data-grp]").forEach(g=>g.hidden=(nt!=="alle"&&nt!=="fav"&&g.dataset.grp!==nt)||![...g.querySelectorAll(".card")].some(c=>c.style.display!=="none"&&(nt!=="fav"||c.dataset.fav)))
   document.querySelectorAll("#lists .card").forEach(c=>c.hidden=nt==="fav"&&!c.dataset.fav)}
 ntabs.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;nt=b.dataset.k;renderNtabs()};
-lists.innerHTML=Object.entries(T).map(([k,[l,c]])=>`<div data-grp="${k}"><h3 style="font-size:20px;margin:18px 0 10px">${l}</h3><div class="grid">${nodes.filter(n=>n.t===k).sort((a,b)=>a.n.localeCompare(b.n)).map(n=>`<button class="card" data-id="${n.id}"><h3><i style="background:${c}"></i>${mark(esc(n.n))}</h3><p>${mark(esc(n.d.slice(0,2).join(". ")))}</p>${n.tags.length?`<div class="meta">${n.tags.map(tagH).join("")}</div>`:""}</button>`).join("")}</div></div>`).join("");
+lists.innerHTML=Object.entries(T).map(([k,[l,c]])=>`<div data-grp="${k}"><h3 style="font-size:20px;margin:18px 0 10px">${l}</h3><div class="grid">${nodes.filter(n=>n.t===k).sort((a,b)=>a.n.localeCompare(b.n)).map(n=>`<button class="card" data-id="${n.id}">${IMG[n.id]?`<img class="av" src="${esc(IMG[n.id][0][0])}" alt="" loading="lazy">`:""}<h3><i style="background:${c}"></i>${mark(esc(n.n))}</h3><p>${mark(esc(n.d.slice(0,2).join(". ")))}</p>${n.tags.length?`<div class="meta">${n.tags.map(tagH).join("")}</div>`:""}</button>`).join("")}</div></div>`).join("");
 renderQuick();renderNtabs();
 lists.onclick=e=>{const b=e.target.closest(".card");if(b)go(b.dataset.id)};
 
@@ -316,7 +322,7 @@ function openNote(id){
   const n=byId[id];if(!n)return;sel=id;
   const o=out(id),i=inc(id),linked=new Set([...o,...i].map(r=>r.o.id)),men=mentions(id).filter(m=>!linked.has(m.id));
   note.innerHTML=`<div class="grab"></div><div class="nh"><button id="nBack" aria-label="Terug">←</button><span class="meta" style="flex:1"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col(id)}"></i>${esc(T[n.t][0])}</span><button id="nFav" aria-pressed="${favs.includes(id)}" aria-label="Favoriet">${favs.includes(id)?"★":"☆"}</button><button id="nLoc">Lokaal</button><button id="nX" aria-label="Sluiten">✕</button></div>
-  <h2>${mark(esc(n.n))}</h2><div class="meta">${n.tags.map(tagH).join("")}<span>Eerst: ${esc(CH[n.ch][1])}</span></div>
+  <h2>${mark(esc(n.n))}</h2>${IMG[id]?`<div class="gal${IMG[id].length===1?" one":""}">${IMG[id].map(([f,c])=>`<button data-img="${esc(f)}"><img src="${esc(f)}" alt="${esc(c||n.n)}" loading="lazy">${c?`<figcaption>${esc(c)}</figcaption>`:""}</button>`).join("")}</div>`:""}<div class="meta">${n.tags.map(tagH).join("")}<span>Eerst: ${esc(CH[n.ch][1])}</span></div>
   ${n.d.length?`<ul>${n.d.map(x=>`<li>${wiki(x,id)}</li>`).join("")}</ul>`:`<p class="none">Nog geen notities.</p>`}
   <h3>Verwijst naar (${o.length})</h3>${relList(o,"Geen.")}
   <h3>Gelinkt vanuit (${i.length})</h3>${relList(i,"Geen backlinks.")}
@@ -327,7 +333,8 @@ function openNote(id){
 }
 function closeNote(){note.classList.remove("open");sel=null;if(location.hash)history.replaceState(null,"",location.pathname+location.search);if(mode)setMode(0);else hl()}
 function go(id){if(location.hash==="#"+id)openNote(id);else location.hash=id}
-note.onclick=e=>{const b=e.target.closest("[data-id]");if(b)return go(b.dataset.id);
+lbox.onclick=e=>{if(e.target!==lboxI)lbox.classList.remove("open")};addEventListener("keydown",e=>{if(e.key==="Escape")lbox.classList.remove("open")});
+note.onclick=e=>{const g=e.target.closest("[data-img]");if(g){lboxI.src=g.dataset.img;lboxI.alt=g.querySelector("img").alt;lbox.classList.add("open");return}const b=e.target.closest("[data-id]");if(b)return go(b.dataset.id);
   if(e.target.id==="nX")closeNote();if(e.target.id==="nBack")history.back();if(e.target.id==="nLoc")setMode(mode?0:1);
   if(e.target.id==="nFav"){favs=favs.includes(sel)?favs.filter(x=>x!==sel):[...favs,sel];st.set("favs",favs);renderQuick();updGroups();
     e.target.setAttribute("aria-pressed",favs.includes(sel));e.target.textContent=favs.includes(sel)?"★":"☆"}};

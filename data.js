@@ -28,6 +28,7 @@ LEADS:[
 "Volgende sessie: 28 december."
 ],
 // [id, type, naam, notities (gescheiden door |)]
+IMG:{},
 N:[
 ["fotd","partij","Fellowship of the Drink","3 spelers: Vorrak, Ronan, Elias|Groepsnaam (FOTD)|Bij de Hooded Lanterns voorgesteld als de Expendables|Paar maanden onderweg naar Emberwood|Clubhuis: The Menacing Pony, Brokkesteeg|Zitten in een tijdlus in De Zwarte Ivoor (tweede herhaling op 15-12)"],
 ["vorrak","partij","Vorrak Silverhand","Mijn personage|Silverhill afkomst|Alias bij de Hooded Lanterns: Sjakie|Neergeslagen door het vleeswezen (38 bludgeoning), weer bijgekomen na genezing"],
